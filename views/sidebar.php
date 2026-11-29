@@ -4,7 +4,7 @@ $pagina_actual = $_GET['action'] ?? 'admin';
 ?>
 <aside class="w-64 bg-[#FBBF24] min-h-screen flex flex-col p-4 shadow-xl z-10">
     <div class="flex flex-col items-center text-center mb-8 mt-4">
-        <img src="assets/images/logoTacosRoy.png" alt="Logo Tacos Roy" class="w-24 mb-2">
+        <img src="assets/images/logoTacosRoyH.png" alt="Logo Tacos Roy" class="w-25 mb-2">
         <h1 class="text-2xl font-bold text-black font-brand">Tacos Roy</h1>
         <h2 class="text-md font-bold text-black">Admin Panel</h2>
     </div>
