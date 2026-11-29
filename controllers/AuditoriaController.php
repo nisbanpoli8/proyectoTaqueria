@@ -5,13 +5,18 @@ require_once __DIR__ . '/../config/database.php';
 class AuditoriaController {
     public function index(): void {
         $pdo = getDatabaseConnection();
-        $desdeRaw = $_GET['desde'] ?? '';
-        $hastaRaw = $_GET['hasta'] ?? '';
+        
+        // Si no vienen fechas por la URL, asignamos la fecha de HOY por defecto
+        $desdeRaw = $_GET['desde'] ?? date('Y-m-d');
+        $hastaRaw = $_GET['hasta'] ?? date('Y-m-d');
+        
         $desde = is_string($desdeRaw) ? trim($desdeRaw) : '';
         $hasta = is_string($hastaRaw) ? trim($hastaRaw) : '';
+        
         $errorFiltro = null;
         $movimientos = [];
 
+        // Validaciones de fechas
         if (($desde !== '' && !$this->esFechaValida($desde)) || ($hasta !== '' && !$this->esFechaValida($hasta))) {
             $errorFiltro = 'Ingresa fechas válidas para aplicar el filtro.';
         } elseif ($desde !== '' && $hasta !== '' && $desde > $hasta) {
@@ -20,11 +25,13 @@ class AuditoriaController {
             $condiciones = [];
             $parametros = [];
 
+            // Filtro "Desde"
             if ($desde !== '') {
                 $condiciones[] = 'm.fecha >= :desde';
                 $parametros[':desde'] = $desde . ' 00:00:00';
             }
 
+            // Filtro "Hasta"
             if ($hasta !== '') {
                 $condiciones[] = 'm.fecha < :hasta';
                 $parametros[':hasta'] = (new DateTimeImmutable($hasta))->modify('+1 day')->format('Y-m-d 00:00:00');
@@ -47,13 +54,13 @@ class AuditoriaController {
             $movimientos = $stmt->fetchAll();
         }
 
+        // Enviamos las variables $desde y $hasta a la vista
         require __DIR__ . '/../views/auditoria/lista.php';
     }
 
     private function esFechaValida(string $fecha): bool
     {
         $fechaAnalizada = DateTimeImmutable::createFromFormat('!Y-m-d', $fecha);
-
         return $fechaAnalizada !== false && $fechaAnalizada->format('Y-m-d') === $fecha;
     }
 }
