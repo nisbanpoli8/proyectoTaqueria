@@ -1,0 +1,54 @@
+/* public/assets/css/admin_panel.css */
+
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Poppins:wght@400;600;700;800&display=swap');
+
+.font-brand {
+    font-family: 'Lilita One', cursive;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Efecto para las tarjetas */
+.action-card {
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.2);
+    border-color: #1f2937;
+}
+
+/* Colores exactos de las tarjetas */
+.bg-tarjeta-platillo {
+    background-color: #5CE1E6;
+    /* Azul Celeste */
+}
+
+.bg-tarjeta-insumo {
+    background-color: #A3E635;
+    /* Verde Lima */
+}
+
+.bg-tarjeta-almacen {
+    background-color: #FBBF24;
+    /* Naranja */
+}
+
+.bg-tarjeta-caja {
+    background-color: #E879F9;
+    /* Morado */
+}
+
+/* Estilo de los botones ovalados */
+.card-btn {
+    transition: background-color 0.2s ease, transform 0.1s ease;
+    border: 2px solid #000;
+}
+
+.card-btn:active {
+    transform: scale(0.95);
+}
