@@ -13,6 +13,7 @@ $productos = $productos ?? [];
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lilita+One&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         .font-brand { font-family: 'Lilita One', cursive; }
         body { font-family: 'Poppins', sans-serif; }
@@ -23,7 +24,7 @@ $productos = $productos ?? [];
     <!-- ================= SIDEBAR ================= -->
     <aside class="w-64 bg-[#FBBF24] min-h-screen flex flex-col p-4 shadow-xl z-10">
         <div class="flex flex-col items-center text-center mb-8 mt-4">
-            <img src="assets/images/logoTacosRoy.png" alt="Logo Tacos Roy" class="w-24 mb-2">
+            <img src="assets/images/logoTacosRoyH.png" alt="Logo Tacos Roy" class="w-25 mb-2">
             <h1 class="text-2xl font-bold text-black font-brand">Tacos Roy</h1>
             <h2 class="text-md font-bold text-black">Admin Panel</h2>
         </div>
@@ -56,23 +57,38 @@ $productos = $productos ?? [];
     <main class="flex-1 flex flex-col">
         
         <!-- Header Azul -->
-        <header class="bg-[#5CE1E6] py-6 flex justify-center items-center shadow-sm">
-            <h1 class="text-4xl font-bold text-black flex items-center gap-3 font-brand uppercase tracking-wider">
-                <i class="fa-solid fa-utensils"></i> MENU
-            </h1>
+        <header class="bg-[#5CE1E6] py-6 flex justify-between items-center px-8 shadow-sm border-b-4 border-black/10">
+            <!-- Espacio vacío a la izquierda para centrar el título -->
+            <div class="flex-1"></div>
+
+            <!-- Título Central -->
+            <div class="flex justify-center items-center gap-3">
+                <h1 class="text-5xl text-black flex items-center gap-3 uppercase tracking-widest" style="font-family: 'Anton', sans-serif;">
+                    <i class="fa-solid fa-utensils text-4xl"></i> MENU
+                </h1>
+            </div>
+
+            <!-- Botón Admin (Lateral Derecho) -->
+            <div class="flex-1 flex justify-end">
+                <div class="bg-white border-2 border-black px-5 py-1.5 rounded-full font-bold text-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] flex items-center gap-2">
+                    <i class="fa-solid fa-user-shield text-blue-600"></i> Admin: Roy
+                </div>
+            </div>
         </header>
 
         <!-- Barra de Herramientas (Buscador, Filtro, Nuevo) -->
-        <div class="flex w-full border-b-2 border-gray-200 bg-white">
-            <!-- Buscador -->
-            <div class="w-1/3 p-3 flex items-center gap-3 border-r-2 border-gray-200">
-                <i class="fa-solid fa-magnifying-glass text-2xl text-gray-400"></i>
-                <input type="text" id="buscador" placeholder="Buscar producto" class="bg-transparent text-lg text-gray-700 placeholder-gray-400 outline-none w-full">
+         <div class="flex flex-wrap items-center justify-between gap-4 p-4 bg-white border-b-2 border-gray-200">
+            
+            <!-- Buscador (Estilo Píldora) -->
+            <div class="flex items-center gap-2 border-2 border-gray-300 rounded-full px-4 py-2 w-full md:w-1/3 bg-white shadow-sm hover:border-gray-400 transition-colors">
+                <i class="fa-solid fa-magnifying-glass text-lg text-gray-400"></i>
+                <input type="text" id="buscador" placeholder="Buscar producto" class="bg-transparent text-md text-gray-700 placeholder-gray-400 outline-none w-full">
             </div>
             
-            <!-- Filtro Funcional -->
-            <div class="w-1/3 p-3 flex items-center justify-center gap-2 border-r-2 border-gray-200 cursor-pointer hover:bg-gray-50">
-                <select onchange="window.location.href='index.php?action=productos&categoria=' + this.value" class="bg-transparent text-lg font-bold text-black outline-none w-full text-center cursor-pointer">
+            <!-- Filtro de Categoría (Estilo Píldora) -->
+            <div class="flex items-center gap-2 border-2 border-gray-300 rounded-full px-4 py-2 w-full md:w-1/3 bg-white shadow-sm hover:border-gray-400 transition-colors">
+                <i class="fa-solid fa-filter text-lg text-gray-400"></i>
+                <select onchange="window.location.href='index.php?action=productos&categoria=' + this.value" class="bg-transparent text-md font-bold text-black outline-none w-full text-center cursor-pointer appearance-none">
                     <option value="0">Todas las Categorías</option>
                     <?php foreach ($categorias as $cat): ?>
                         <option value="<?php echo $cat['id']; ?>" <?php echo (isset($_GET['categoria']) && $_GET['categoria'] == $cat['id']) ? 'selected' : ''; ?>>
@@ -80,11 +96,13 @@ $productos = $productos ?? [];
                         </option>
                     <?php endforeach; ?>
                 </select>
+                <!-- Flechita personalizada para el select -->
+                <i class="fa-solid fa-chevron-down text-black text-sm ml-2"></i>
             </div>
 
-            <!-- Botón Nuevo Producto -->
-            <div class="w-1/3 p-3 flex items-center justify-center">
-                <a href="index.php?action=productos_nuevo" class="flex items-center gap-2 text-xl font-bold text-black hover:text-blue-600 transition-colors">
+            <!-- Botón Nuevo Producto (Estilo Botón Negro) -->
+            <div class="w-full md:w-auto flex justify-end">
+                <a href="index.php?action=productos_nuevo" class="flex items-center gap-2 bg-black text-white px-6 py-2.5 rounded-lg font-bold hover:bg-gray-800 transition-colors shadow-md w-full md:w-auto justify-center">
                     <i class="fa-solid fa-plus"></i> Nuevo Producto
                 </a>
             </div>
@@ -93,6 +111,20 @@ $productos = $productos ?? [];
         <!-- Lista de Platillos -->
         <div class="flex-1 overflow-y-auto">
             <table class="w-full text-left border-collapse" id="tablaProductos">
+                
+                <!-- Encabezados de la tabla -->
+                <thead class="bg-gray-50 border-b-2 border-gray-300">
+                    <tr>
+                        <!-- Columna de imagen vacía -->
+                        <th class="p-4 w-40 border-r-2 border-gray-300"></th>
+                        <th class="p-4 text-lg font-bold text-gray-700 w-1/4">PRODUCTO</th>
+                        <th class="p-4 text-lg font-bold text-gray-700">CATEGORÍA</th>
+                        <th class="p-4 text-lg font-bold text-gray-700">DESCRIPCIÓN</th>
+                        <th class="p-4 text-lg font-bold text-gray-700 text-center">ESTADO</th>
+                        <th class="p-4 text-lg font-bold text-gray-700 text-center">ACCIONES</th>
+                    </tr>
+                </thead>
+
                 <tbody>
                     <?php if (empty($productos)): ?>
                         <tr>
@@ -101,8 +133,31 @@ $productos = $productos ?? [];
                     <?php else: ?>
                         <?php foreach ($productos as $prod): ?>
                             <tr class="border-b-2 border-gray-300 hover:bg-gray-50 transition-colors fila-producto">
-                                <td class="p-4 w-16 border-r-2 border-gray-300"></td> <!-- Espacio para imagen -->
-                                
+                                <td class="p-4 w-40 border-r-2 border-gray-300 text-center">
+
+                                    <?php 
+                                        // Convertimos el nombre del producto a un formato de archivo: minúsculas y guiones bajos
+                                        $nombre_archivo = strtolower(htmlspecialchars($prod['nombre_producto']));
+                                        // Reemplazamos espacios por guiones bajos y quitamos caracteres raros
+                                        $nombre_archivo = str_replace(' ', '_', $nombre_archivo);
+                                        $nombre_archivo = preg_replace('/[^a-z0-9_]/', '', $nombre_archivo);
+                                        
+                                        // Ruta de la imagen
+                                        $ruta_imagen = "/proyectos/proyectoTaqueria/public/assets/images/productos/" . $nombre_archivo . ".jpg";
+                                        
+                                        // Verificamos si la imagen existe físicamente en la carpeta
+                                        $ruta_fisica = __DIR__ . "/../../public/assets/images/productos/" . $nombre_archivo . ".jpg";
+
+                                        if (file_exists($ruta_fisica)): 
+                                    ?>
+                                        <img src="<?php echo $ruta_imagen; ?>" alt="<?php echo htmlspecialchars($prod['nombre_producto']); ?>" class="w-32 h-32 object-cover rounded-lg mx-auto shadow-sm">
+                                    <?php else: ?>
+                                        <!-- Icono por defecto si no hay imagen -->
+                                        <div class="w-32 h-32 bg-gray-100 rounded-lg flex items-center justify-center mx-auto text-gray-400">
+                                            <i class="fa-solid fa-utensils text-2xl"></i>
+                                        </div>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="p-4 w-1/4">
                                     <h3 class="text-2xl font-bold text-black nombre-producto"><?php echo htmlspecialchars($prod['nombre_producto']); ?></h3>
                                     <p class="text-lg font-bold text-blue-500">Precio: $<?php echo number_format((float)$prod['precio'], 2); ?></p>
