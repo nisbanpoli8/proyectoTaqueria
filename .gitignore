@@ -1,11 +1,34 @@
 #Credenciales y configuración de la base de datos
 .env
 config/database.php
+.env.testing
+
 
 #Archivo de vista previa temporal
 index.html
 
+# Archivos temporales de documentación
 AGENTS.md
 
-admin.panel.php
-public/index.php
+# Dependencias
+node_modules/
+vendor/
+
+#Pruebas unitarias front-end
+/src/js/unittest/
+package-lock.json
+package.json
+vitest.config.js
+
+
+#Pruebas unitarias back-end
+/tests/
+.phpunit.result.cache
+composer.json
+composer.lock
+phpunit.xml
+
+#Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+*.log
