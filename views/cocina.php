@@ -115,71 +115,65 @@ function escaparCocina(string $valor): string
                 </div>
             <?php else: ?>
                 <div class="cocina-orders-grid">
-                    <?php foreach ($ordenes as $orden): ?>
-                        <?php
-                        $preparando = $orden['estado'] === 'en_preparacion';
-                        $cantidadProductos = array_sum(array_map(fn($p) => (int) $p['cantidad'], $orden['detalle']));
-                        $creadoEn = strtotime((string) $orden['creado_en']);
-                        $notasUnicas = []; 
-                        ?>
-                        <article class="cocina-order-card">
-                            <div class="cocina-order-header flex justify-between items-start">
-                                <div>
-                                    <h3 class="font-brand text-2xl"><?php echo escaparCocina((string) $orden['numero_mesa']); ?></h3>
-                                    <p class="text-sm"><i class="fa-solid fa-user mr-1"></i> <?php echo escaparCocina(trim($orden['mesero_nombre'] . ' ' . $orden['mesero_apellido'])); ?></p>
+                        <?php foreach ($ordenes as $orden): ?>
+                            <?php
+                            $preparando = $orden['estado'] === 'en_preparacion';
+                            $cantidadProductos = array_sum(array_map(fn($p) => (int) $p['cantidad'], $orden['detalle']));
+                            $creadoEn = strtotime((string) $orden['creado_en']);
+                            $notasUnicas = []; 
+                            
+                            // ✅ NUEVO: Verificar si faltan insumos
+                            $insumosFaltantes = [];
+                            $pdo = getDatabaseConnection();
+                            foreach ($orden['detalle'] as $det) {
+                                $stmtReceta = $pdo->prepare(
+                                    "SELECT rd.cantidad_requerida, i.nombre_insumo, i.stock_actual
+                                    FROM receta_detalle rd
+                                    INNER JOIN insumos i ON i.id = rd.id_insumo
+                                    WHERE rd.id_producto = :id_producto"
+                                );
+                                $stmtReceta->execute([':id_producto' => $det['id_producto']]);
+                                foreach ($stmtReceta->fetchAll() as $ins) {
+                                    $necesario = (float)$ins['cantidad_requerida'] * (int)$det['cantidad'];
+                                    if ((float)$ins['stock_actual'] < $necesario) {
+                                        $insumosFaltantes[] = $ins['nombre_insumo'];
+                                    }
+                                }
+                            }
+                            $tieneStock = empty($insumosFaltantes);
+                            ?>
+                            <article class="cocina-order-card <?php echo !$orden['tiene_stock'] ? 'border-4 border-red-500' : ''; ?>">
+                                <div class="cocina-order-header flex justify-between items-start">
+                                    <div>
+                                        <h3 class="font-brand text-2xl"><?php echo escaparCocina((string) $orden['numero_mesa']); ?></h3>
+                                        <p class="text-sm"><i class="fa-solid fa-user mr-1"></i> <?php echo escaparCocina(trim($orden['mesero_nombre'] . ' ' . $orden['mesero_apellido'])); ?></p>
+                                    </div>
+                                    <span class="px-2 py-1 rounded text-xs<?php echo $preparando ? 'bg-yellow-200 text-yellow-900' : 'bg-red-200 text-red-900'; ?>">
+                                        <?php echo $preparando ? 'En preparación' : 'Pendiente'; ?>
+                                    </span>
                                 </div>
-                                <span class="px-2 py-1 rounded text-xs<?php echo $preparando ? 'bg-yellow-200 text-yellow-900' : 'bg-red-200 text-red-900'; ?>">
-                                    <?php echo $preparando ? 'En preparación' : 'Pendiente'; ?>
-                                </span>
-                            </div>
 
-                            <div class="cocina-order-body">
-                                <div class="flex justify-between border-b pb-2 mb-2 text-sm">
-                                    <span>Productos</span>
-                                    <span><?php echo $cantidadProductos; ?> items</span>
-                                </div>
-                                <ul class="space-y-2">
-                                    <?php foreach ($orden['detalle'] as $producto): ?>
-                                        <?php 
-                                        $nota = trim((string) ($producto['notas'] ?? ''));
-                                        if ($nota !== '') {
-                                            $notasUnicas[] = $nota;
-                                        }
-                                        ?>
-                                        <li class="flex gap-2 text-sm border-b border-dashed pb-1 last:border-0">
-                                            <span class="bg-[#4A2E1D] text-[#FBBF24] px-2 rounded"><?php echo (int) $producto['cantidad']; ?>x</span>
-                                            <div>
-                                                <span><?php echo escaparCocina((string) $producto['nombre_producto']); ?></span>
-                                            </div>
-                                        </li>
-                                    <?php endforeach; ?>
-                                </ul>
-                                <?php if (!empty($notasUnicas)): ?>
-                                    <div class="mt-3 p-2 bg-red-50 border border-red-200 rounded-lg">
-                                        <p class="text-xs font-bold text-red-800 uppercase mb-1">
-                                            <i class="fa-solid fa-triangle-exclamation mr-1"></i> Notas de la comanda: 
-                                        </p>
-                                        <?php foreach (array_unique($notasUnicas) as $nota): ?>
-                                            <p class="text-sm italic text-red-700">• <?php echo escaparCocina($nota); ?></p>
-                                        <?php endforeach; ?>
+                                <?php if (!$orden['tiene_stock']): ?>
+                                    <div class="bg-red-100 border border-red-400 text-red-800 p-2 m-3 rounded text-sm">
+                                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>
+                                        <strong>Faltan insumos:</strong> <?php echo escaparCocina(implode(', ', array_unique($orden['insumos_faltantes']))); ?>
                                     </div>
                                 <?php endif; ?>
-                            </div>
-                            <div class="cocina-order-footer">
-                                <span><i class="fa-regular fa-clock"></i> <?php echo $creadoEn ? date('H:i', $creadoEn) : '--:--'; ?></span>
-                                <span>Orden #<?php echo (int) $orden['id']; ?></span>
-                            </div>
 
-                            <form method="POST" action="index.php?action=cocina_actualizar_estado" class="p-3 pt-0">
-                                <input type="hidden" name="id_orden" value="<?php echo (int) $orden['id']; ?>">
-                                <input type="hidden" name="estado" value="<?php echo $preparando ? 'listo' : 'en_preparacion'; ?>">
-                                <button type="submit" class="cocina-btn w-full <?php echo $preparando ? 'cocina-btn-dark' : ''; ?>" style="<?php echo $preparando ? '' : 'background-color: #DCFCE7;'; ?>">
-                                    <i class="fa-solid <?php echo $preparando ? 'fa-check' : 'fa-fire'; ?> mr-2"></i>
-                                    <?php echo $preparando ? 'Marcar como listo' : 'Iniciar preparación'; ?>
-                                </button>
-                            </form>
-                        </article>
-                    <?php endforeach; ?>
+                                <!-- ... (tu body actual) -->
+
+                                <form method="POST" action="index.php?action=cocina_actualizar_estado" class="p-3 pt-0">
+                                    <input type="hidden" name="id_orden" value="<?php echo (int) $orden['id']; ?>">
+                                    <input type="hidden" name="estado" value="<?php echo $preparando ? 'listo' : 'en_preparacion'; ?>">
+                                    <button type="submit" 
+                                            class="cocina-btn w-full <?php echo $preparando ? 'cocina-btn-dark' : ''; ?>"
+                                            <?php echo !$orden['tiene_stock'] ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''; ?>>
+                                        <i class="fa-solid <?php echo $preparando ? 'fa-check' : 'fa-fire'; ?> mr-2"></i>
+                                        <?php echo $preparando ? 'Marcar como listo' : 'Iniciar preparación'; ?>
+                                    </button>
+                                </form>
+                            </article>
+                        <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </section>

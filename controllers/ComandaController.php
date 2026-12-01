@@ -17,6 +17,25 @@ class ComandaController
         }
 
         $productos = (new Producto())->listar();
+        $pdo = getDatabaseConnection();
+
+        // ✅ Calcular stock disponible de cada producto
+        foreach ($productos as &$prod) {
+            $stmtStock = $pdo->prepare(
+                "SELECT MIN(i.stock_actual / NULLIF(rd.cantidad_requerida, 0)) AS stock_disponible
+                 FROM receta_detalle rd
+                 INNER JOIN insumos i ON i.id = rd.id_insumo
+                 WHERE rd.id_producto = :id_producto"
+            );
+            $stmtStock->execute([':id_producto' => $prod['id']]);
+            $stock = $stmtStock->fetchColumn();
+
+            $prod['stock_disponible'] = ($stock !== null) ? floor((float)$stock) : null;
+            $prod['agotado'] = ($prod['stock_disponible'] !== null && $prod['stock_disponible'] < 1);
+        }
+        unset($prod);
+
+        // Cargar la comanda de la sesión
         $comanda = $_SESSION['comanda'][$idMesa] ?? ['items' => [], 'notas' => ''];
         $items = [];
         $total = 0.0;
@@ -62,10 +81,37 @@ class ComandaController
             $this->redirigirComanda($idMesa);
         }
 
-        $producto = (new Producto())->listar();
-        $productoEncontrado = null;
+        // ✅ VALIDACIÓN DE STOCK ANTES DE AGREGAR
+        $pdo = getDatabaseConnection();
+        $stmtReceta = $pdo->prepare(
+            "SELECT rd.id_insumo, rd.cantidad_requerida, i.nombre_insumo, i.stock_actual 
+             FROM receta_detalle rd
+             INNER JOIN insumos i ON i.id = rd.id_insumo
+             WHERE rd.id_producto = :id_producto"
+        );
+        $stmtReceta->execute([':id_producto' => $idProducto]);
+        $receta = $stmtReceta->fetchAll(PDO::FETCH_ASSOC);
 
-        foreach ($producto as $item) {
+        $insumosFaltantes = [];
+        foreach ($receta as $insumo) {
+            $necesario = (float)$insumo['cantidad_requerida'] * $cantidad;
+            if ((float)$insumo['stock_actual'] < $necesario) {
+                $insumosFaltantes[] = $insumo['nombre_insumo'] . 
+                    " (necesitas " . number_format($necesario, 2) . 
+                    ", hay " . number_format((float)$insumo['stock_actual'], 2) . ")";
+            }
+        }
+
+        if (!empty($insumosFaltantes)) {
+            $_SESSION['flash_error'] = "No hay stock suficiente: " . implode(" | ", $insumosFaltantes);
+            $this->redirigirComanda($idMesa);
+            exit;
+        }
+
+        // Buscar el producto para obtener su precio
+        $productos = (new Producto())->listar();
+        $productoEncontrado = null;
+        foreach ($productos as $item) {
             if ((int) $item['id'] === $idProducto) {
                 $productoEncontrado = $item;
                 break;
@@ -79,7 +125,6 @@ class ComandaController
         if (!isset($_SESSION['comanda'])) {
             $_SESSION['comanda'] = [];
         }
-
         if (!isset($_SESSION['comanda'][$idMesa])) {
             $_SESSION['comanda'][$idMesa] = ['items' => [], 'notas' => ''];
         }
@@ -146,7 +191,7 @@ class ComandaController
 
         $productos = (new Producto())->listar();
         $orden = new Orden();
-        $idOrden = $orden->crear($idMesa, (int) ($_SESSION['usuario_id'] ?? 0), 'COMEDOR', 'PENDIENTE');
+        $idOrden = $orden->crear($idMesa, (int) ($_SESSION['usuario_id'] ?? 0), 'comedor', 'pendiente');
         $observaciones = trim((string) ($_POST['notas'] ?? $_SESSION['comanda'][$idMesa]['notas'] ?? ''));
 
         foreach ($_SESSION['comanda'][$idMesa]['items'] as $idProducto => $item) {
@@ -174,7 +219,7 @@ class ComandaController
 
         $orden->calcularTotal($idOrden);
         unset($_SESSION['comanda'][$idMesa]);
-        $_SESSION['mesas_estado'][$idMesa] = 'OCUPADA';
+        $_SESSION['mesas_estado'][$idMesa] = 'ocupada';
         $_SESSION['flash_success'] = 'Comanda enviada a la cocina.';
 
         header('Location: index.php?action=mesas');
