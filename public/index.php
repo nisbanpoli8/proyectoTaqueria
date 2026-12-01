@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+ini_set('display_errors', '1');
+error_reporting(E_ALL);
+
 session_start();
 
 require_once __DIR__ . '/../controllers/AuthController.php';
@@ -230,10 +233,15 @@ if ($action === 'productos_editar') {
     return;
 }
 
-if ($action === 'productos_actualizar') {
+if ($action === 'productos_eliminar') {
     $accessController->requireRole(['Administrador']);
     require_once __DIR__ . '/../controllers/ProductoController.php';
-    (new ProductoController())->actualizar();
+    $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+    if ($id > 0) {
+        (new ProductoController())->eliminar($id);
+    } else {
+        header('Location: index.php?action=productos');
+    }
     return;
 }
 
@@ -247,6 +255,13 @@ if ($action === 'productos_guardar') {
     $accessController->requireRole(['Administrador']);
     require_once __DIR__ . '/../controllers/ProductoController.php';
     (new ProductoController())->guardar();
+    return;
+}
+
+if ($action === 'productos_actualizar') {
+    $accessController->requireRole(['Administrador']);
+    require_once __DIR__ . '/../controllers/ProductoController.php';
+    (new ProductoController())->actualizar();
     return;
 }
 
@@ -288,8 +303,9 @@ if ($action === 'inventario_guardar') {
 if ($action === 'inventario_alertas') {
     $accessController->requireRole(['Administrador']);
     require_once __DIR__ . '/../controllers/InventarioController.php';
-    $alertasInsumos = (new InventarioController())->obtenerAlertas();
-    require_once __DIR__ . '/../views/admin_panel.php';
+    $controller = new InventarioController();
+    $alertas = $controller->obtenerAlertas();
+    require_once __DIR__ . '/../views/inventario/alertas.php';
     return;
 }
 
@@ -313,5 +329,34 @@ if ($action === 'reportes_pdf') {
     (new ReportesController())->exportarPdf();
     return;
 }
+
+if ($action === 'reportes_excel') {
+    $accessController->requireRole(['Administrador']);
+    require_once __DIR__ . '/../controllers/ReportesController.php';
+    (new ReportesController())->exportarExcel();
+    return;
+}
+
+if ($action === 'reportes_corte') {
+    $accessController->requireRole(['Administrador']);
+    require_once __DIR__ . '/../controllers/ReportesController.php';
+    (new ReportesController())->corte();
+    return;
+}
+
+if ($action === 'reportes_guardar_corte') {
+    $accessController->requireRole(['Administrador', 'Cajero']); // O solo Admin
+    require_once __DIR__ . '/../controllers/ReportesController.php';
+    (new ReportesController())->guardarCorte();
+    return;
+}
+
+if ($action === 'reportes_excel') {
+    $accessController->requireRole(['Administrador']);
+    require_once __DIR__ . '/../controllers/ReportesController.php';
+    (new ReportesController())->exportarExcel();
+    return;
+}
+
 
 $accessController->redirectByRole();

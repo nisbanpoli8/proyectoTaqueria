@@ -12,6 +12,15 @@
         <div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md">
             <h2 class="text-3xl font-bold mb-6 text-gray-800">Editar Producto</h2>
             
+            <!-- NUEVO: Bloque para mostrar errores -->
+            <?php if (isset($_SESSION['flash_error'])): ?>
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+                    <strong class="font-bold">¡Atención!</strong>
+                    <span class="block sm:inline"><?php echo htmlspecialchars($_SESSION['flash_error']); ?></span>
+                </div>
+                <?php unset($_SESSION['flash_error']); ?>
+            <?php endif; ?>
+            
             <form action="index.php?action=productos_actualizar" method="POST" class="space-y-4">
                 
                 <!-- ID oculto -->
@@ -36,13 +45,26 @@
 
                 <div>
                     <label class="block font-bold mb-2">Precio</label>
-                    <input type="number" step="0.01" name="precio" value="<?php echo $producto['precio']; ?>" required class="w-full p-2 border rounded">
+                    <input type="number" step="0" name="precio" value="<?php echo $producto['precio']; ?>" required class="w-full p-2 border rounded">
                 </div>
 
                 <div>
                     <label class="block font-bold mb-2">Descripción</label>
                     <textarea name="descripcion" class="w-full p-2 border rounded"><?php echo htmlspecialchars($producto['descripcion'] ?? ''); ?></textarea>
                 </div>
+                
+                                    <div>
+                        <label class="block font-bold mb-2 text-gray-700">Asignar Receta (Insumos)</label>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 max-h-60 overflow-y-auto">
+                            <?php foreach ($todosInsumos as $insumo): ?>
+                                <div class="flex items-center gap-4 mb-2">
+                                    <label class="flex-1 font-semibold text-gray-700 text-sm"><?php echo htmlspecialchars($insumo['nombre_insumo']); ?> (<?php echo htmlspecialchars($insumo['unidad_medida']); ?>)</label>
+                                    <!-- Cargamos el valor actual si existe en la receta -->
+                                    <input type="number" step="0" min="0" name="insumos[<?php echo $insumo['id']; ?>]" value="<?php echo isset($recetaActual[$insumo['id']]) ? $recetaActual[$insumo['id']] : '0'; ?>" class="w-24 p-1 border border-gray-300 rounded text-center">
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
 
                 <div class="flex items-center gap-2">
                     <input type="checkbox" name="disponible" id="disponible" <?php echo ($producto['disponible'] ?? 0) ? 'checked' : ''; ?>>
