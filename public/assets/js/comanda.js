@@ -34,3 +34,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateTotals();
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+    const inputsCantidad = document.querySelectorAll('input[name="cantidad"]');
+
+    inputsCantidad.forEach(input => {
+        input.addEventListener('change', function () {
+            let valor = parseInt(this.value);
+
+            if (valor > 20) {
+                alert('El límite máximo por producto es de 20 unidades.');
+                this.value = 20;
+            }
+
+            if (valor < 1 || isNaN(valor)) {
+                this.value = 1;
+            }
+        });
+    });
+});

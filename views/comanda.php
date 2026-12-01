@@ -1,6 +1,10 @@
 <?php
 
+
 declare(strict_types=1);
+
+$error = $_SESSION['flash_error'] ?? '';
+unset($_SESSION['flash_error']);
 
 $idMesa = isset($idMesa) ? (int) $idMesa : 0;
 $productos = $productos ?? [];
@@ -23,6 +27,11 @@ $usuario = $_SESSION['nombre_completo'] ?? 'Mesero';
         <div class="comanda-shell">
             <div class="comanda-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
                 <div>
+                    <?php if ($error): ?>
+                        <div class="alert alert-danger mb-4">
+                            <i class="fas fa-exclamation-triangle"></i> <?php echo htmlspecialchars($error); ?>
+                        </div>
+                    <?php endif; ?>
                     <span class="comanda-badge">Comanda de Pedidos</span>
                     <h1 class="mb-0 comanda-title">MESA <?php echo htmlspecialchars((string) $idMesa, ENT_QUOTES, 'UTF-8'); ?></h1>
                 </div>
@@ -38,21 +47,31 @@ $usuario = $_SESSION['nombre_completo'] ?? 'Mesero';
                         <div class="panel-title">
                             <span>🍽️</span> MENÚ
                         </div>
-                        <div class="menu-list">
                             <?php foreach ($productos as $producto): ?>
-                                <div class="product-card">
+                                <div class="product-card <?php echo $producto['agotado'] ? 'opacity-50' : ''; ?>">
                                     <div>
-                                        <h3><?php echo htmlspecialchars((string) $producto['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                                        <h3>
+                                            <?php echo htmlspecialchars((string) $producto['nombre_producto'], ENT_QUOTES, 'UTF-8'); ?>
+                                            <?php if ($producto['agotado']): ?>
+                                                <span class="badge bg-danger ms-2">AGOTADO</span>
+                                            <?php elseif ($producto['stock_disponible'] !== null): ?>
+                                                <span class="badge bg-success ms-2"><?php echo $producto['stock_disponible']; ?> disp.</span>
+                                            <?php endif; ?>
+                                        </h3>
                                         <div class="price-tag">$<?php echo number_format((float) $producto['precio'], 2); ?></div>
                                     </div>
-                                    <form method="POST" action="index.php?action=comanda_agregar" class="product-form">
-                                        <input type="hidden" name="id_mesa" value="<?php echo (int) $idMesa; ?>">
-                                        <input type="hidden" name="id_producto" value="<?php echo (int) $producto['id']; ?>">
-                                        <div class="d-flex gap-2 align-items-center">
-                                            <input type="number" name="cantidad" class="form-control qty-selector" min="1" max="20" value="1">
-                                            <button type="submit" class="btn btn-primary">Seleccionar</button>
-                                        </div>
-                                    </form>
+                                    <?php if (!$producto['agotado']): ?>
+                                        <form method="POST" action="index.php?action=comanda_agregar" class="product-form">
+                                            <input type="hidden" name="id_mesa" value="<?php echo (int) $idMesa; ?>">
+                                            <input type="hidden" name="id_producto" value="<?php echo (int) $producto['id']; ?>">
+                                            <div class="d-flex gap-2 align-items-center">
+                                                <input type="number" name="cantidad" class="form-control qty-selector" min="1" max="20" value="1">
+                                                <button type="submit" class="btn btn-primary">Seleccionar</button>
+                                            </div>
+                                        </form>
+                                    <?php else: ?>
+                                        <button class="btn btn-secondary" disabled>Sin stock</button>
+                                    <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
                         </div>
