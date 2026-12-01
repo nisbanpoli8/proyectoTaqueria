@@ -180,9 +180,19 @@ $productos = $productos ?? [];
                                 </td>
                                 
                                 <td class="p-4 text-center w-24">
-                                    <a href="index.php?action=productos_editar&id=<?php echo $prod['id']; ?>" class="text-3xl text-black hover:text-blue-600 transition-colors">
-                                        <i class="fa-regular fa-pen-to-square"></i>
-                                    </a>
+                                    <div class="flex items-center justify-center gap-4">
+                                        <!-- Botón Editar -->
+                                        <a href="index.php?action=productos_editar&id=<?php echo $prod['id']; ?>" class="text-2xl text-blue-600 hover:text-blue-800 transition-colors">
+                                            <i class="fa-regular fa-pen-to-square"></i>
+                                        </a>
+                                        
+                                        <!-- Botón Eliminar -->
+                                        <a href="index.php?action=productos_eliminar&id=<?php echo $prod['id']; ?>" 
+                                           onclick="return confirm('¿Estás seguro de que deseas eliminar este producto del menú? Esta acción no se puede deshacer.');" 
+                                           class="text-2xl text-red-600 hover:text-red-800 transition-colors">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </a>
+                                    </div>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

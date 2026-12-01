@@ -106,7 +106,20 @@ unset($_SESSION['flash_error']);
                         <label class="block font-bold mb-2 text-gray-700">Descripción</label>
                         <textarea name="descripcion" rows="3" class="w-full p-3 border-2 border-gray-300 rounded-lg focus:border-[#5CE1E6] focus:outline-none transition-colors"></textarea>
                     </div>
-
+                    
+                    <div>
+                        <label class="block font-bold mb-2 text-gray-700">Asignar Receta (Insumos)</label>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 max-h-60 overflow-y-auto">
+                            <p class="text-sm text-gray-500 mb-3">Indica la cantidad de insumo que lleva este platillo. Deja en 0 si no lo lleva.</p>
+                            <?php foreach ($todosInsumos as $insumo): ?>
+                                <div class="flex items-center gap-4 mb-2">
+                                    <label class="flex-1 font-semibold text-gray-700 text-sm"><?php echo htmlspecialchars($insumo['nombre_insumo']); ?> (<?php echo htmlspecialchars($insumo['unidad_medida']); ?>)</label>
+                                    <input type="number" step="0.01" min="0" name="insumos[<?php echo $insumo['id']; ?>]" value="0" class="w-24 p-1 border border-gray-300 rounded text-center">
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    
                     <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-lg border border-gray-200">
                         <input type="checkbox" name="disponible" id="disponible" checked class="w-5 h-5 accent-[#5CE1E6] cursor-pointer">
                         <label for="disponible" class="font-bold text-gray-700 cursor-pointer">Producto Disponible</label>
