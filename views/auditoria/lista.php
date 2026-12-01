@@ -75,7 +75,7 @@ $errorFiltro = $errorFiltro ?? null;
             </div>
         </header>
 
-        <!-- Filtros de Búsqueda (Igual a Reportes) -->
+        <!-- Filtros de Búsqueda (Igual a Reportes + Filtro Insumo) -->
         <div class="flex flex-wrap items-end gap-4 p-6 bg-white border-b-2 border-gray-200">
             <form action="index.php" method="GET" class="flex flex-wrap items-end gap-4 w-full">
                 <input type="hidden" name="action" value="auditoria">
@@ -96,6 +96,37 @@ $errorFiltro = $errorFiltro ?? null;
                     </div>
                 </div>
 
+                                <!-- ✅ NUEVO: Selector de Tipo de Movimiento -->
+                <div class="flex flex-col">
+                    <label class="text-sm font-bold text-gray-600 mb-1 ml-2">Tipo de Movimiento</label>
+                    <div class="flex items-center gap-2 border-2 border-gray-300 rounded-full px-4 py-2 bg-white shadow-sm hover:border-gray-400 transition-colors">
+                        <i class="fa-solid fa-arrow-right-arrow-left text-gray-400"></i>
+                        <select name="tipo_movimiento" class="bg-transparent text-md text-gray-700 outline-none w-full cursor-pointer appearance-none min-w-[150px]">
+                            <option value="">Todos</option>
+                            <option value="Entrada" <?php echo ($tipoMovimientoFiltro ?? '') === 'Entrada' ? 'selected' : ''; ?>>Entrada</option>
+                            <option value="Salida" <?php echo ($tipoMovimientoFiltro ?? '') === 'Salida' ? 'selected' : ''; ?>>Salida</option>
+                            <option value="Merma" <?php echo ($tipoMovimientoFiltro ?? '') === 'Merma' ? 'selected' : ''; ?>>Merma</option>
+                            <option value="Ajuste" <?php echo ($tipoMovimientoFiltro ?? '') === 'Ajuste' ? 'selected' : ''; ?>>Ajuste</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- NUEVO: Selector de Insumo -->
+                <div class="flex flex-col">
+                    <label class="text-sm font-bold text-gray-600 mb-1 ml-2">Insumo</label>
+                    <div class="flex items-center gap-2 border-2 border-gray-300 rounded-full px-4 py-2 bg-white shadow-sm hover:border-gray-400 transition-colors">
+                        <i class="fa-solid fa-boxes-stacked text-gray-400"></i>
+                        <select name="insumo" class="bg-transparent text-md text-gray-700 outline-none w-full cursor-pointer appearance-none min-w-[150px]">
+                            <option value="">Todos los insumos</option>
+                            <?php foreach ($todosInsumos as $ins): ?>
+                                <option value="<?php echo $ins['id']; ?>" <?php echo ($insumoFiltro == $ins['id']) ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($ins['nombre_insumo']); ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="flex gap-2">
                     <button type="submit" class="flex items-center gap-2 bg-black text-white px-6 py-2.5 rounded-lg font-bold hover:bg-gray-800 transition-colors shadow-md h-[46px]">
                         <i class="fa-solid fa-filter"></i> Filtrar
@@ -106,6 +137,8 @@ $errorFiltro = $errorFiltro ?? null;
                 </div>
             </form>
         </div>
+
+        
 
         <!-- Mensaje de error de filtro -->
         <?php if ($errorFiltro): ?>
@@ -130,52 +163,103 @@ $errorFiltro = $errorFiltro ?? null;
                             <th class="p-4 text-lg font-bold text-gray-700 text-right">CANTIDAD</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <?php if (empty($movimientos)): ?>
-                            <tr>
-                                <td colspan="6" class="text-center p-10 text-gray-500 text-lg">
-                                    <i class="fa-solid fa-inbox text-5xl mb-3 block text-gray-300"></i>
-                                    No hay movimientos registrados en este periodo.
-                                </td>
-                            </tr>
-                        <?php else: ?>
-                            <?php foreach ($movimientos as $mov): ?>
-                                <tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
-                                    <td class="p-4 text-gray-700">
-                                        <?php echo date('d/m/Y H:i', strtotime($mov['fecha'])); ?>
-                                    </td>
-                                    <td class="p-4 text-lg font-semibold text-black">
-                                        <?php echo htmlspecialchars($mov['nombre_insumo'] ?? 'Insumo Eliminado'); ?>
-                                    </td>
-                                    <td class="p-4">
-                                        <?php 
-                                            $tipo = strtolower($mov['tipo_movimiento']);
-                                            $badgeColor = 'bg-gray-100 text-gray-700';
-                                            if ($tipo === 'entrada') $badgeColor = 'bg-green-100 text-green-800 border-green-300';
-                                            if ($tipo === 'salida') $badgeColor = 'bg-red-100 text-red-800 border-red-300';
-                                            if ($tipo === 'ajuste') $badgeColor = 'bg-yellow-100 text-yellow-800 border-yellow-300';
-                                        ?>
-                                        <span class="px-3 py-1 rounded-full text-sm font-bold border <?php echo $badgeColor; ?> uppercase">
-                                            <?php echo htmlspecialchars($mov['tipo_movimiento']); ?>
-                                        </span>
-                                    </td>
-                                    <td class="p-4 text-gray-700 font-semibold">
-                                        <?php echo htmlspecialchars($mov['nombre_usuario'] ?? 'Desconocido'); ?>
-                                    </td>
-                                    <td class="p-4 text-gray-600">
-                                        <?php echo htmlspecialchars($mov['motivo']); ?>
-                                    </td>
-                                    <td class="p-4 text-right text-lg font-bold text-black">
-                                        <?php echo htmlspecialchars((string)$mov['cantidad']); ?>
+                        <tbody>
+                            <?php if (empty($movimientos)): ?>
+                                <tr>
+                                    <td colspan="6" class="text-center p-10 text-gray-500 text-lg">
+                                        <i class="fa-solid fa-inbox text-5xl mb-3 block text-gray-300"></i>
+                                        No hay movimientos registrados en este periodo.
                                     </td>
                                 </tr>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tbody>
+                            <?php else: ?>
+                                <?php foreach ($movimientos as $mov): ?>
+                                    <!-- FILA PRINCIPAL (AGRUPADA) -->
+                                    <tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
+                                        <td class="p-4 text-gray-700">
+                                            <?php echo date('d/m/Y H:i', strtotime($mov['fecha_agrupada'])); ?>
+                                        </td>
+                                        <td class="p-4 text-lg font-semibold text-black">
+                                            <?php if ($mov['total_insumos'] > 1): ?>
+                                                <span class="text-gray-500">(<?php echo $mov['total_insumos']; ?> insumos)</span>
+                                            <?php else: ?>
+                                                <?php echo htmlspecialchars($mov['motivo']); ?>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="p-4">
+                                            <?php 
+                                                $tipo = strtolower($mov['tipo_movimiento']);
+                                                $badgeColor = 'bg-gray-100 text-gray-700';
+                                                if ($tipo === 'entrada') $badgeColor = 'bg-green-100 text-green-800 border-green-300';
+                                                if ($tipo === 'salida') $badgeColor = 'bg-red-100 text-red-800 border-red-300';
+                                                if ($tipo === 'ajuste') $badgeColor = 'bg-yellow-100 text-yellow-800 border-yellow-300';
+                                            ?>
+                                            <span class="px-3 py-1 rounded-full text-sm font-bold border <?php echo $badgeColor; ?> uppercase">
+                                                <?php echo htmlspecialchars($mov['tipo_movimiento']); ?>
+                                            </span>
+                                        </td>
+                                        <td class="p-4 text-gray-700 font-semibold">
+                                            <?php echo htmlspecialchars($mov['nombre_usuario'] ?? 'Desconocido'); ?>
+                                        </td>
+                                        <td class="p-4 text-gray-600">
+                                            <?php echo htmlspecialchars($mov['motivo']); ?>
+                                        </td>
+                                        <td class="p-4 text-right">
+                                            <?php if ($mov['total_insumos'] > 1): ?>
+                                                <button onclick="toggleDetalle(<?php echo $mov['id']; ?>)" class="text-blue-600 hover:text-blue-800 font-bold">
+                                                    <i class="fa-solid fa-chevron-down"></i> Ver detalle
+                                                </button>
+                                            <?php else: ?>
+                                                <span class="text-lg font-bold text-black"><?php echo htmlspecialchars((string)$mov['cantidad_total']); ?></span>
+                                            <?php endif; ?>
+                                        </td>
+                                    </tr>
+                                    <!-- FILA DE DETALLE (OCULTA POR DEFECTO) -->
+                                    <?php if ($mov['total_insumos'] > 1): ?>
+                                        <tr id="detalle-<?php echo $mov['id']; ?>" class="hidden bg-gray-50">
+                                            <td colspan="6" class="p-4">
+                                                <table class="w-full text-sm">
+                                                    <thead class="bg-gray-200">
+                                                        <tr>
+                                                            <th class="p-2 text-left">Insumo</th>
+                                                            <th class="p-2 text-right">Cantidad</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <?php foreach ($mov['detalles'] as $detalle): ?>
+                                                            <tr class="border-b">
+                                                                <td class="p-2"><?php echo htmlspecialchars($detalle['nombre_insumo'] ?? 'Insumo eliminado'); ?></td>
+                                                                <td class="p-2 text-right"><?php echo htmlspecialchars((string)$detalle['cantidad']); ?></td>
+                                                            </tr>
+                                                        <?php endforeach; ?>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
                 </table>
             </div>
         </div>
     </main>
-
+    <!-- ✅ SCRIPT PARA ABRIR/CERRAR EL DETALLE -->
+    <script>
+        function toggleDetalle(id) {
+            const fila = document.getElementById('detalle-' + id);
+            if (fila) {
+                fila.classList.toggle('hidden');
+                
+                // Opcional: cambiar el ícono de flecha
+                const boton = fila.previousElementSibling.querySelector('button i');
+                if (boton) {
+                    boton.classList.toggle('fa-chevron-down');
+                    boton.classList.toggle('fa-chevron-up');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
 </body>
 </html>
