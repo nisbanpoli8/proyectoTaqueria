@@ -9,11 +9,9 @@ require_once __DIR__ . '/../models/Mesa.php';
 
 class CajaController
 {
-
     public function lista(): void
     {
         $pdo = getDatabaseConnection();
-        // Buscamos las mesas que están reservadas (pidieron cuenta)
         $stmt = $pdo->query("SELECT id, numero_mesa, capacidad FROM mesas WHERE disponibilidad = 'reservada'");
         $mesasPendientes = $stmt->fetchAll();
 
@@ -69,95 +67,124 @@ class CajaController
         $total = (float) ($_POST['total'] ?? 0);
         $metodosPermitidos = ['efectivo', 'tarjeta', 'transferencia'];
 
-        //VALIDACIÓN: El monto no puede ser mayor a 1000
-        if ($montoRecibido > 1000) {
-            $_SESSION['flash_error'] = 'El monto recibido no puede ser mayor a $1,000.00.';
+        // Validaciones
+        if ($montoRecibido > 1000 || $montoRecibido < $total || $idOrden <= 0 || $idMesa <= 0 || !in_array($metodoPagoTexto, $metodosPermitidos, true)) {
+            $_SESSION['flash_error'] = 'Datos de pago no válidos.';
             header('Location: index.php?action=caja&id_mesa=' . $idMesa);
             exit;
         }
-
-        // ✅ VALIDACIÓN: Monto insuficiente
-        if ($montoRecibido < $total) {
-            $_SESSION['flash_error'] = 'El monto recibido es menor al total. No hay cambio suficiente.';
-            header('Location: index.php?action=caja&id_mesa=' . $idMesa);
-            exit;
-        }
-
-        // ✅ CORREGIDO: Ahora valida $metodoPagoTexto
-        if ($idOrden <= 0 || $idMesa <= 0 || !in_array($metodoPagoTexto, $metodosPermitidos, true) || $total < 0) {
-            $_SESSION['flash_error'] = 'No fue posible procesar el pago.';
-            header('Location: index.php?action=caja&id_mesa=' . $idMesa);
-            exit;
-        }
-
-        // ✅ CORREGIDO: Ahora usa $metodoPagoTexto
-        if ($metodoPagoTexto === 'efectivo' && $montoRecibido < $total) {
-            $_SESSION['flash_error'] = 'El monto recibido es menor al total.';
-            header('Location: index.php?action=caja&id_mesa=' . $idMesa);
-            exit;
-        }
-
-        // Calcular cambio
-        $cambio = round(max($montoRecibido - $total, 0.0), 2);
         
         $pdo = getDatabaseConnection();
 
-        $sqlPago = 'INSERT INTO pagos (id_orden, metodo_pago, monto_recibido, cambio)
-                    VALUES (:id_orden, :metodo_pago, :monto_recibido, :cambio)';
-        
-        $stmtPago = $pdo->prepare($sqlPago);
-        $stmtPago->execute([
-            ':id_orden' => $idOrden,
-            ':metodo_pago' => $metodoPagoTexto,
-            ':monto_recibido' => number_format($montoRecibido, 2, '.', ''),
-            ':cambio' => number_format($cambio, 2, '.', ''),
-        ]);
+        try {
+            $pdo->beginTransaction();
 
-         // Actualizar estado de la orden a 'pagado'
-        $ordenModel = new Orden();
-        if (!$ordenModel->actualizarEstado($idOrden, 'pagado')) {
-            $_SESSION['flash_error'] = 'No fue posible cerrar la orden.';
-            header('Location: index.php?action=caja&id_mesa=' . $idMesa);
+            // 1. Registrar el pago
+            $sqlPago = 'INSERT INTO pagos (id_orden, metodo_pago, monto_recibido, cambio) VALUES (:id_orden, :metodo_pago, :monto_recibido, :cambio)';
+            $stmtPago = $pdo->prepare($sqlPago);
+            $stmtPago->execute([
+                ':id_orden' => $idOrden,
+                ':metodo_pago' => $metodoPagoTexto,
+                ':monto_recibido' => $montoRecibido,
+                ':cambio' => max($montoRecibido - $total, 0.0)
+            ]);
+
+            // 2. Actualizar orden a PAGADO
+            $stmtEstado = $pdo->prepare("UPDATE ordenes SET estado = 'pagado' WHERE id = :id");
+            $stmtEstado->execute([':id' => $idOrden]);
+
+            // 3. Descontar inventario (USANDO EL NOMBRE CORRECTO DE LA TABLA: detalle_ordenes)
+            $sqlVentas = "SELECT d.id_producto, d.cantidad FROM detalle_ordenes d WHERE d.id_orden = :id_orden";
+            $stmtVentas = $pdo->prepare($sqlVentas);
+            $stmtVentas->execute([':id_orden' => $idOrden]);
+            $productosVendidos = $stmtVentas->fetchAll(PDO::FETCH_ASSOC);
+
+            $idUsuario = (int)($_SESSION['usuario_id'] ?? 1);
+
+            foreach ($productosVendidos as $prod) {
+                $sqlReceta = "SELECT id_insumo, cantidad_requerida FROM receta_detalle WHERE id_producto = :id_producto";
+                $stmtReceta = $pdo->prepare($sqlReceta);
+                $stmtReceta->execute([':id_producto' => $prod['id_producto']]);
+                $insumosReceta = $stmtReceta->fetchAll(PDO::FETCH_ASSOC);
+
+                foreach ($insumosReceta as $insumo) {
+                    $cantidadARestar = $insumo['cantidad_requerida'] * $prod['cantidad'];
+                    
+                    // Actualizar stock
+                    $stmtUpdate = $pdo->prepare("UPDATE insumos SET stock_actual = stock_actual - :cantidad WHERE id = :id_insumo");
+                    $stmtUpdate->execute([':cantidad' => $cantidadARestar, ':id_insumo' => $insumo['id_insumo']]);
+
+                    // Obtener nuevo stock
+                    $stmtStock = $pdo->prepare("SELECT stock_actual FROM insumos WHERE id = :id");
+                    $stmtStock->execute([':id' => $insumo['id_insumo']]);
+                    $nuevoStock = $stmtStock->fetchColumn();
+
+                    // Bitácora
+                    $stmtBitacora = $pdo->prepare("INSERT INTO movimientos (id_usuario, id_insumo, tipo_movimiento, cantidad, stock_resultante, motivo, fecha) 
+                                                   VALUES (:id_usuario, :id_insumo, 'salida', :cantidad, :stock_resultante, 'Venta', NOW())");
+                    $stmtBitacora->execute([
+                        ':id_usuario' => $idUsuario,
+                        ':id_insumo' => $insumo['id_insumo'],
+                        ':cantidad' => $cantidadARestar,
+                        ':stock_resultante' => $nuevoStock
+                    ]);
+                }
+            }
+
+            // 4. Liberar mesa
+            $stmtMesa = $pdo->prepare("UPDATE mesas SET disponibilidad = 'libre' WHERE id = :id");
+            $stmtMesa->execute([':id' => $idMesa]);
+
+            // Dentro de procesarPago(), después de liberar la mesa:
+            $stmtProductos = $pdo->prepare(
+                "SELECT d.id_producto, d.cantidad 
+                FROM detalle_ordenes d 
+                WHERE d.id_orden = :id_orden"
+            );
+            $stmtProductos->execute([':id_orden' => $idOrden]);
+            $productosVendidos = $stmtProductos->fetchAll();
+
+            $stmtReceta = $pdo->prepare(
+                "SELECT id_insumo, cantidad_requerida 
+                FROM receta_detalle 
+                WHERE id_producto = :id_producto"
+            );
+
+            $stmtMovimiento = $pdo->prepare(
+                "INSERT INTO movimientos (id_usuario, id_insumo, tipo_movimiento, cantidad, stock_resultante, motivo, fecha) 
+                VALUES (:id_usuario, :id_insumo, 'Salida', :cantidad, 0, :motivo, NOW())"
+            );
+
+            foreach ($productosVendidos as $prod) {
+                $stmtReceta->execute([':id_producto' => $prod['id_producto']]);
+                $insumos = $stmtReceta->fetchAll();
+                
+                foreach ($insumos as $ins) {
+                    $cantidadConsumida = $ins['cantidad_requerida'] * $prod['cantidad'];
+                    
+                    $stmtMovimiento->execute([
+                        ':id_usuario' => $_SESSION['usuario_id'],
+                        ':id_insumo' => $ins['id_insumo'],
+                        ':cantidad' => $cantidadConsumida,
+                        ':motivo' => 'Venta - Comanda #' . $idOrden, // ✅ Motivo con el # de comanda
+                    ]);
+                }
+            }
+
+            // Confirmar la transacción
+            $pdo->commit();
+            $_SESSION['flash_success'] = 'Pago procesado correctamente.';
+            header('Location: index.php?action=caja_panel');
+            exit;
+
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            echo "<div style='background: #ffcccc; padding: 20px; border: 2px solid red; font-family: sans-serif;'>";
+            echo "<h2>⚠️ Error al procesar el pago:</h2>";
+            echo "<p>" . $e->getMessage() . "</p>";
+            echo "<p><strong>Línea:</strong> " . $e->getLine() . "</p>";
+            echo "</div>";
             exit;
         }
-
-        // Liberar la mesa
-        $mesaModel = new Mesa();
-        if (!$mesaModel->actualizarEstado($idMesa, 'libre')) {
-            $_SESSION['flash_error'] = 'No fue posible liberar la mesa.';
-            header('Location: index.php?action=caja&id_mesa=' . $idMesa);
-            exit;
-        }
-
-        $_SESSION['flash_success'] = 'Pago procesado y mesa liberada';
-        header('Location: index.php?action=caja_panel');
-        exit;
-    }
-
-        public function ticket(): void
-    {
-        $pdo = getDatabaseConnection();
-        
-        $stmt = $pdo->query("SELECT * FROM ordenes WHERE estado = 'pagado' ORDER BY id DESC LIMIT 1");
-        $orden = $stmt->fetch();
-
-        if (!$orden) {
-            echo "No hay tickets recientes.";
-            return;
-        }
-
-        $idOrden = $orden['id'];
-        $idMesa = $orden['id_mesa'];
-        $total = $orden['total'];
-
-        $ordenModel = new Orden();
-        $detalle = $ordenModel->obtenerDetalle($idOrden);
-
-        $stmtPago = $pdo->prepare("SELECT * FROM pagos WHERE id_orden = :id_orden LIMIT 1");
-        $stmtPago->execute([':id_orden' => $idOrden]);
-        $pago = $stmtPago->fetch();
-
-        require __DIR__ . '/../views/ticket.php';
     }
 }
-?>
