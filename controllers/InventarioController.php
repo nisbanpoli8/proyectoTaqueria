@@ -24,10 +24,13 @@ class InventarioController
         require __DIR__ . '/../views/inventario/lista.php';
     }
 
+    // Función para mostrar el formulario de Nuevo Insumo
     public function nuevo(): void
     {
-        // Cargamos la vista unificada sin datos de insumo
-        $insumo = null;
+        $insumo = null; // Importante: null para que el formulario sepa que es "Nuevo"
+        $error = $_SESSION['flash_error'] ?? null;
+        unset($_SESSION['flash_error']);
+
         require __DIR__ . '/../views/inventario/formulario.php';
     }
 
@@ -104,25 +107,18 @@ class InventarioController
         }
     }
 
-    public function editar(): void
+    // Función para mostrar el formulario de Editar Insumo
+    public function editar(int $id): void
     {
-        $id = (int)($_GET['id'] ?? 0);
-        if ($id <= 0) {
+        $insumo = $id > 0 ? $this->insumoModel->obtenerPorId($id) : null;
+        $error = null;
+
+        if ($insumo === null) {
+            $_SESSION['flash_error'] = 'No se encontró el insumo solicitado.';
             header('Location: index.php?action=inventario');
             exit;
         }
 
-        $stmt = $this->pdo->prepare("SELECT * FROM insumos WHERE id = :id");
-        $stmt->execute([':id' => $id]);
-        $insumo = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!$insumo) {
-            $_SESSION['flash_error'] = 'El insumo no existe.';
-            header('Location: index.php?action=inventario');
-            exit;
-        }
-
-        // Cargamos la vista unificada con los datos del insumo
         require __DIR__ . '/../views/inventario/formulario.php';
     }
 
