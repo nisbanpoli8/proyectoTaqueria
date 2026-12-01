@@ -67,7 +67,7 @@ class CajaController
         $total = (float) ($_POST['total'] ?? 0);
         $metodosPermitidos = ['efectivo', 'tarjeta', 'transferencia'];
 
-        // Validaciones
+        // Validaciones...
         if ($montoRecibido > 1000 || $montoRecibido < $total || $idOrden <= 0 || $idMesa <= 0 || !in_array($metodoPagoTexto, $metodosPermitidos, true)) {
             $_SESSION['flash_error'] = 'Datos de pago no válidos.';
             header('Location: index.php?action=caja&id_mesa=' . $idMesa);
@@ -93,14 +93,29 @@ class CajaController
             $stmtEstado = $pdo->prepare("UPDATE ordenes SET estado = 'pagado' WHERE id = :id");
             $stmtEstado->execute([':id' => $idOrden]);
 
-            // 3. Descontar inventario (USANDO EL NOMBRE CORRECTO DE LA TABLA: detalle_ordenes)
-            $sqlVentas = "SELECT d.id_producto, d.cantidad FROM detalle_ordenes d WHERE d.id_orden = :id_orden";
+            // 3. Descontar inventario y generar el detalle formateado
+            // Consulta para obtener id_producto, nombre del producto y cantidad
+            $sqlVentas = "SELECT d.id_producto, p.nombre_producto, d.cantidad 
+                          FROM detalle_ordenes d 
+                          INNER JOIN productos p ON p.id = d.id_producto
+                          WHERE d.id_orden = :id_orden";
             $stmtVentas = $pdo->prepare($sqlVentas);
             $stmtVentas->execute([':id_orden' => $idOrden]);
             $productosVendidos = $stmtVentas->fetchAll(PDO::FETCH_ASSOC);
 
+            // Agrupamos los productos para armar el texto del motivo
+            $resumenProductos = [];
+            foreach ($productosVendidos as $prod) {
+                $cant = (int)$prod['cantidad'];
+                $nom = $prod['nombre_producto'];
+                $resumenProductos[] = "{$cant} {$nom}";
+            }
+            $textoDetalle = implode(', ', $resumenProductos);
+            $motivoBitacora = 'Venta (' . $textoDetalle . ') - Comanda #' . $idOrden;
+
             $idUsuario = (int)($_SESSION['usuario_id'] ?? 1);
 
+            // Procesar el descuento de insumos
             foreach ($productosVendidos as $prod) {
                 $sqlReceta = "SELECT id_insumo, cantidad_requerida FROM receta_detalle WHERE id_producto = :id_producto";
                 $stmtReceta = $pdo->prepare($sqlReceta);
@@ -110,23 +125,21 @@ class CajaController
                 foreach ($insumosReceta as $insumo) {
                     $cantidadARestar = $insumo['cantidad_requerida'] * $prod['cantidad'];
                     
-                    // Actualizar stock
-                    $stmtUpdate = $pdo->prepare("UPDATE insumos SET stock_actual = stock_actual - :cantidad WHERE id = :id_insumo");
+                    $stmtUpdate = $pdo->prepare("UPDATE insumos SET stock_actual = GREATEST(stock_actual - :cantidad, 0) WHERE id = :id_insumo");
                     $stmtUpdate->execute([':cantidad' => $cantidadARestar, ':id_insumo' => $insumo['id_insumo']]);
 
-                    // Obtener nuevo stock
                     $stmtStock = $pdo->prepare("SELECT stock_actual FROM insumos WHERE id = :id");
                     $stmtStock->execute([':id' => $insumo['id_insumo']]);
                     $nuevoStock = $stmtStock->fetchColumn();
 
-                    // Bitácora
                     $stmtBitacora = $pdo->prepare("INSERT INTO movimientos (id_usuario, id_insumo, tipo_movimiento, cantidad, stock_resultante, motivo, fecha) 
-                                                   VALUES (:id_usuario, :id_insumo, 'salida', :cantidad, :stock_resultante, 'Venta', NOW())");
+                                                   VALUES (:id_usuario, :id_insumo, 'salida', :cantidad, :stock_resultante, :motivo, NOW())");
                     $stmtBitacora->execute([
                         ':id_usuario' => $idUsuario,
                         ':id_insumo' => $insumo['id_insumo'],
                         ':cantidad' => $cantidadARestar,
-                        ':stock_resultante' => $nuevoStock
+                        ':stock_resultante' => $nuevoStock,
+                        ':motivo' => $motivoBitacora
                     ]);
                 }
             }
@@ -135,43 +148,6 @@ class CajaController
             $stmtMesa = $pdo->prepare("UPDATE mesas SET disponibilidad = 'libre' WHERE id = :id");
             $stmtMesa->execute([':id' => $idMesa]);
 
-            // Dentro de procesarPago(), después de liberar la mesa:
-            $stmtProductos = $pdo->prepare(
-                "SELECT d.id_producto, d.cantidad 
-                FROM detalle_ordenes d 
-                WHERE d.id_orden = :id_orden"
-            );
-            $stmtProductos->execute([':id_orden' => $idOrden]);
-            $productosVendidos = $stmtProductos->fetchAll();
-
-            $stmtReceta = $pdo->prepare(
-                "SELECT id_insumo, cantidad_requerida 
-                FROM receta_detalle 
-                WHERE id_producto = :id_producto"
-            );
-
-            $stmtMovimiento = $pdo->prepare(
-                "INSERT INTO movimientos (id_usuario, id_insumo, tipo_movimiento, cantidad, stock_resultante, motivo, fecha) 
-                VALUES (:id_usuario, :id_insumo, 'Salida', :cantidad, 0, :motivo, NOW())"
-            );
-
-            foreach ($productosVendidos as $prod) {
-                $stmtReceta->execute([':id_producto' => $prod['id_producto']]);
-                $insumos = $stmtReceta->fetchAll();
-                
-                foreach ($insumos as $ins) {
-                    $cantidadConsumida = $ins['cantidad_requerida'] * $prod['cantidad'];
-                    
-                    $stmtMovimiento->execute([
-                        ':id_usuario' => $_SESSION['usuario_id'],
-                        ':id_insumo' => $ins['id_insumo'],
-                        ':cantidad' => $cantidadConsumida,
-                        ':motivo' => 'Venta - Comanda #' . $idOrden, // ✅ Motivo con el # de comanda
-                    ]);
-                }
-            }
-
-            // Confirmar la transacción
             $pdo->commit();
             $_SESSION['flash_success'] = 'Pago procesado correctamente.';
             header('Location: index.php?action=caja_panel');
@@ -179,12 +155,7 @@ class CajaController
 
         } catch (Throwable $e) {
             $pdo->rollBack();
-            echo "<div style='background: #ffcccc; padding: 20px; border: 2px solid red; font-family: sans-serif;'>";
-            echo "<h2>⚠️ Error al procesar el pago:</h2>";
-            echo "<p>" . $e->getMessage() . "</p>";
-            echo "<p><strong>Línea:</strong> " . $e->getLine() . "</p>";
-            echo "</div>";
-            exit;
+            die("Error al procesar el pago: " . $e->getMessage());
         }
     }
 }
