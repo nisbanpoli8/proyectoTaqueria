@@ -36,17 +36,28 @@ class Insumo
         return $insumo !== false ? $insumo : null;
     }
 
-    // Quitamos el $costoUnitario porque no está en la BD
-    public function actualizarStock(int $id, float $stockActual): bool
-    {
+        // ✅ NUEVO: Método para actualizar TODOS los campos del insumo
+    public function actualizarCompleto(
+        int $id,
+        string $nombre,
+        string $unidadMedida,
+        float $stockActual,
+        float $stockMinimo
+    ): bool {
         $stmt = $this->pdo->prepare(
             'UPDATE insumos
-             SET stock_actual = :stock_actual
+             SET nombre_insumo = :nombre,
+                 unidad_medida = :unidad_medida,
+                 stock_actual = :stock_actual,
+                 stock_minimo = :stock_minimo
              WHERE id = :id'
         );
 
         return $stmt->execute([
+            ':nombre' => $nombre,
+            ':unidad_medida' => $unidadMedida,
             ':stock_actual' => $stockActual,
+            ':stock_minimo' => $stockMinimo,
             ':id' => $id,
         ]);
     }
