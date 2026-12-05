@@ -1,50 +1,35 @@
+// public/assets/js/cocina.js
+// Lógica exclusiva del módulo de Cocina (toggle de mesas)
+
 document.addEventListener('DOMContentLoaded', () => {
-    const lastUpdated = document.getElementById('last-updated');
-    const successNotice = document.getElementById('flash-success');
-    const avisoActualizacion = document.getElementById('aviso-actualizacion');
+    // ============================================
+    // 1. OCULTAR MESAS A PARTIR DE LA 7
+    // ============================================
+    const mesasOcultas = document.querySelectorAll('.hidden-mesa');
+    mesasOcultas.forEach(mesa => {
+        mesa.style.display = 'none';
+    });
 
-    // ⏱️ CONFIGURACIÓN DEL TIEMPO (en milisegundos)
-    // 20000 = 20 segundos.
-    const TIEMPO_ACTUALIZACION_MS = 20000;
-    const SEGUNDOS = TIEMPO_ACTUALIZACION_MS / 1000;
+    // ============================================
+    // 2. TOGGLE MESAS (Ver más / Ver menos)
+    // ============================================
+    const btnVerMas = document.getElementById('btn-ver-mas');
+    if (!btnVerMas) return; // Si no hay botón, salir
 
-    const showLastUpdated = () => {
-        if (lastUpdated) {
-            lastUpdated.textContent = 'Actualizado: ' + new Date().toLocaleTimeString('es-MX', {
-                hour12: false,
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-            });
-        }
+    let mesasExpandidas = false;
+
+    const toggleMesas = () => {
+        mesasExpandidas = !mesasExpandidas;
+
+        mesasOcultas.forEach(mesa => {
+            mesa.style.display = mesasExpandidas ? 'flex' : 'none';
+        });
+
+        btnVerMas.innerHTML = mesasExpandidas
+            ? '<i class="fa-solid fa-chevron-up"></i> Ver menos mesas'
+            : '<i class="fa-solid fa-chevron-down"></i> Ver más mesas';
     };
 
-    // Función para mostrar el aviso flotante
-    const mostrarAviso = (mensaje) => {
-        if (!avisoActualizacion) return;
-        avisoActualizacion.textContent = mensaje;
-        avisoActualizacion.classList.remove('hidden');
-
-        // Ocultar el aviso después de 3 segundos
-        setTimeout(() => {
-            avisoActualizacion.classList.add('hidden');
-        }, 3000);
-    };
-
-    showLastUpdated();
-    mostrarAviso(`El tablero se actualiza cada ${SEGUNDOS} segundos.`);
-
-    if (successNotice) {
-        window.setTimeout(() => {
-            successNotice.remove();
-        }, 5000);
-    }
-
-    // Bucle de actualización automática
-    window.setInterval(() => {
-        mostrarAviso('🔄 Actualizando tablero...');
-        setTimeout(() => {
-            window.location.reload();
-        }, 500); // Espera medio segundo antes de recargar
-    }, TIEMPO_ACTUALIZACION_MS);
+    // Asignar el evento al botón
+    btnVerMas.addEventListener('click', toggleMesas);
 });
