@@ -20,12 +20,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const cambio = Math.max(montoRecibido - total, 0);
         cambioValor.textContent = formatearMoneda(cambio);
 
-        // ✅ VALIDACIÓN: Si el monto es menor al total o supera los 1000
+        //Valida si el monto es menor al total o supera los 1000
         if (montoRecibido < total) {
             btnSubmit.disabled = true;
             btnSubmit.style.opacity = '0.5';
             btnSubmit.style.cursor = 'not-allowed';
-            montoInput.classList.add('border-red-500'); // Pone el borde rojo
+            montoInput.classList.add('border-red-500'); // Marca el borde de color rojo
         } else if (montoRecibido > 1000) {
             btnSubmit.disabled = true;
             btnSubmit.style.opacity = '0.5';
