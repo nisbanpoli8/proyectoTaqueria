@@ -47,7 +47,7 @@ class MesasController
 
         if ($idMesa > 0) {
             $modelo = new Mesa();
-            // ✅ CORREGIDO: actualiza la BD en lugar de la sesión
+            // Actualiza la BD en lugar de la sesión
             $modelo->actualizarEstado($idMesa, self::ESTADO_OCUPADA);
 
             if ($comensales > 0) {
@@ -65,7 +65,7 @@ class MesasController
 
         if ($idMesa > 0) {
             $modelo = new Mesa();
-            // ✅ CORREGIDO: actualiza la BD en lugar de la sesión
+            // Actualiza la BD en lugar de la sesión
             $modelo->actualizarEstado($idMesa, self::ESTADO_LIBRE);
             unset($_SESSION['mesas_comensales'][$idMesa]);
         }
@@ -76,18 +76,48 @@ class MesasController
 
     public function solicitarCuenta(): void
     {
-        $idMesa = (int) ($_GET['id'] ?? 0);
+        $idMesa = (int)($_GET['id'] ?? 0);
 
-        if ($idMesa > 0) {
-            $modelo = new Mesa();
-            // ✅ CORREGIDO: actualiza la BD en lugar de la sesión
-            $modelo->actualizarEstado($idMesa, self::ESTADO_CUENTA);
+        if ($idMesa <= 0) {
+            header('Location: index.php?action=mesas');
+            exit;
         }
 
+        $pdo = getDatabaseConnection();
+
+        // 1. Buscar la orden activa en la BD
+        $stmtOrden = $pdo->prepare("SELECT id FROM ordenes WHERE id_mesa = :id_mesa AND estado IN ('pendiente', 'en_preparacion', 'listo', 'servido') LIMIT 1");
+        $stmtOrden->execute([':id_mesa' => $idMesa]);
+        $idOrden = $stmtOrden->fetchColumn();
+
+        // SI NO HAY ORDEN, BLOQUEAMOS INMEDIATAMENTE
+        if (!$idOrden) {
+            $_SESSION['flash_error'] = 'No se puede solicitar la cuenta: La mesa no tiene una orden activa.';
+            header('Location: index.php?action=mesas');
+            exit;
+        }
+
+        // 2. Si hay orden, verificar si tiene productos
+        $stmtDetalle = $pdo->prepare("SELECT COUNT(*) FROM detalle_ordenes WHERE id_orden = :id_orden");
+        $stmtDetalle->execute([':id_orden' => $idOrden]);
+        $cantidadProductos = (int)$stmtDetalle->fetchColumn();
+
+        // SI LA ORDEN NO TIENE PRODUCTOS, BLOQUEAMOS
+        if ($cantidadProductos === 0) {
+            $_SESSION['flash_error'] = 'No se puede solicitar la cuenta: La comanda no tiene productos seleccionados.';
+            header('Location: index.php?action=mesas');
+            exit;
+        }
+
+        // 3. Si pasa todo, cambiar estado de mesa
+        $stmtUpdate = $pdo->prepare("UPDATE mesas SET disponibilidad = 'reservada' WHERE id = :id");
+        $stmtUpdate->execute([':id' => $idMesa]);
+
+        $_SESSION['flash_success'] = 'Cuenta solicitada. La mesa está lista para el cobro.';
         header('Location: index.php?action=mesas');
         exit;
     }
-
+    
     private function obtenerMesas(): array
     {
         $modelo = new Mesa();
@@ -103,7 +133,7 @@ class MesasController
     }
 
     /**
-     * ✅ CORREGIDO: lee el estado directamente de la BD (no de la sesión)
+     * Lee el estado directamente de la BD (no de la sesión)
      * y lo devuelve en minúsculas (como está en el ENUM).
      */
     private function estadoMesa(int $idMesa): string
