@@ -13,3 +13,21 @@ body {
     width: 60px;
     height: auto;
 }
+
+/* public/assets/css/caja.css */
+
+/* ... (código anterior del panel de caja) ... */
+
+/* Estilos específicos para la lista de cajas */
+body.caja-lista-body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #3D2314;
+    background-image: radial-gradient(#78350F 1px, transparent 1px);
+    background-size: 24px 24px;
+    min-height: 100vh;
+}
+
+.cocina-logo-img {
+    width: 60px;
+    height: auto;
+}
