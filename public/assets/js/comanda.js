@@ -36,8 +36,38 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 document.addEventListener('DOMContentLoaded', function () {
-    const inputsCantidad = document.querySelectorAll('input[name="cantidad"]');
 
+    // 1. Efecto de Advertencia de Bajo Stock
+    const productosPocoStock = document.querySelectorAll('.poco-stock');
+
+    productosPocoStock.forEach(item => {
+        // Crear el elemento de advertencia
+        const advertencia = document.createElement('div');
+        advertencia.className = 'tooltip-stock';
+        advertencia.innerText = '⚠️ Poco stock. Se recomienda reabastecer.';
+        item.appendChild(advertencia);
+
+        // Mostrar al pasar el mouse
+        item.addEventListener('mouseenter', () => {
+            advertencia.style.display = 'block';
+            advertencia.style.top = '-30px';
+            advertencia.style.right = '10px';
+        });
+        item.addEventListener('mouseleave', () => {
+            advertencia.style.display = 'none';
+        });
+
+        // Mostrar al hacer foco en el input (para móviles)
+        const inputCantidad = item.querySelector('input[name="cantidad"]');
+        if (inputCantidad) {
+            inputCantidad.addEventListener('focus', () => {
+                alert('Este producto tiene poco stock. Se recomienda reabastecer.');
+            });
+        }
+    });
+
+    // 2. Validar límite máximo al seleccionar productos
+    const inputsCantidad = document.querySelectorAll('input[name="cantidad"]');
     inputsCantidad.forEach(input => {
         input.addEventListener('change', function () {
             let valor = parseInt(this.value);
@@ -52,4 +82,5 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
 });
