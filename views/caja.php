@@ -29,7 +29,7 @@ $hayOrdenActiva = $orden !== null && $idOrden > 0;
 </head>
 <body class="py-8 text-[#3D2314]">
     
-    <!-- ✅ AVISO DE ERROR (Monto insuficiente o mayor a 1000) -->
+    <!--  Aviso (Monto insuficiente o mayor a 1000) -->
     <?php if (isset($_SESSION['flash_error'])): ?>
         <div class="max-w-7xl mx-auto px-4 mb-4">
             <div class="bg-red-100 border-4 border-red-500 text-red-900 px-4 py-3 rounded-xl font-bold text-center">
