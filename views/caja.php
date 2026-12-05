@@ -23,41 +23,11 @@ $hayOrdenActiva = $orden !== null && $idOrden > 0;
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        'taco-yellow': '#FBBF24',
-                        'taco-yellow-dark': '#F59E0B',
-                        'taco-yellow-light': '#FEF3C7',
-                        'taco-yellow-warm': '#FFFBEB',
-                        'taco-brown-dark': '#3D2314',
-                        'taco-brown': '#4A2E1D',
-                        'taco-brown-light': '#78350F',
-                        'taco-terracotta': '#9A3412',
-                    },
-                    fontFamily: {
-                        'brand': ['"Lilita One"', 'cursive'],
-                        'sans': ['"Poppins"', 'sans-serif'],
-                    },
-                    boxShadow: {
-                        'craft': '0 15px 25px -5px rgba(61, 35, 20, 0.25), 0 8px 10px -6px rgba(61, 35, 20, 0.15)',
-                    }
-                }
-            }
-        };
-    </script>
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #3D2314;
-            background-image: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.12) 0%, rgba(61, 35, 20, 0.9) 100%), radial-gradient(#78350F 1px, transparent 1px);
-            background-size: 100% 100%, 24px 24px;
-        }
-    </style>
+    
+    <!-- Enlazamos nuestro archivo CSS externo -->
+    <link rel="stylesheet" href="/proyectos/proyectoTaqueria/public/assets/css/caja.css">
 </head>
-<body class="min-h-screen py-8 text-taco-brown">
+<body class="py-8 text-[#3D2314]">
     
     <!-- ✅ AVISO DE ERROR (Monto insuficiente o mayor a 1000) -->
     <?php if (isset($_SESSION['flash_error'])): ?>
@@ -73,76 +43,77 @@ $hayOrdenActiva = $orden !== null && $idOrden > 0;
     <?php endif; ?>
 
     <div class="mx-auto max-w-7xl px-4">
-        <header class="mb-8 rounded-3xl border-4 border-taco-brown bg-taco-yellow-warm p-4 shadow-craft">
+        <!-- HEADER -->
+        <header class="mb-8 rounded-3xl border-4 border-[#4A2E1D] bg-[#FFFBEB] p-4 shadow-xl">
             <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div class="flex items-center gap-4">
-                    <div class="caja-logo">
-                        <img src="assets/images/logoTacosRoyH.png" alt="Logo Tacos Roy" class="cocina-logo-img">
+                    <div>
+                        <img src="assets/images/logoTacosRoyH.png" alt="Logo Tacos Roy" class="w-16">
                     </div>
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-taco-brown-light">Taquería Tacos Roy</p>
-                        <h1 class="font-brand text-3xl text-taco-brown">Panel de Caja</h1>
+                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-[#78350F]">Taquería Tacos Roy</p>
+                        <h1 class="text-3xl text-[#4A2E1D]" style="font-family: 'Lilita One', cursive;">Panel de Caja</h1>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
-                    <div class="rounded-full border-2 border-taco-brown bg-white px-3 py-2 text-sm font-semibold text-taco-brown">
+                    <div class="rounded-full border-2 border-[#4A2E1D] bg-white px-3 py-2 text-sm font-semibold text-[#4A2E1D]">
                         <?php echo htmlspecialchars($rol, ENT_QUOTES, 'UTF-8'); ?>: <?php echo htmlspecialchars($nombreCompleto, ENT_QUOTES, 'UTF-8'); ?>
                     </div>
-                    <a href="index.php?action=logout" class="inline-flex items-center justify-center rounded-xl border-2 border-taco-brown bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600">
-                        <i class="fa-solid fa-right-from-bracket mr-2"></i>
-                        Cerrar Sesión
+                    <a href="index.php?action=logout" class="inline-flex items-center justify-center rounded-xl border-2 border-[#4A2E1D] bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600">
+                        <i class="fa-solid fa-right-from-bracket mr-2"></i> Cerrar Sesión
                     </a>
                 </div>
             </div>
         </header>
 
         <div class="mb-6 flex items-center justify-between gap-3">
-            <div class="rounded-full border-2 border-taco-yellow bg-taco-yellow-light px-4 py-2 text-sm font-medium text-taco-brown">
+            <div class="rounded-full border-2 border-[#FBBF24] bg-[#FEF3C7] px-4 py-2 text-sm font-medium text-[#4A2E1D]">
                 Cuenta en revisión
             </div>
-            <a href="index.php?action=caja_panel" class="inline-flex items-center justify-center rounded-xl border-2 border-taco-brown bg-white px-4 py-2 text-sm font-semibold text-taco-brown transition hover:bg-taco-yellow-light">
-                <i class="fa-solid fa-arrow-left mr-2"></i>
-                Volver a Comandas por cobrar
+            <a href="index.php?action=caja_panel" class="inline-flex items-center justify-center rounded-xl border-2 border-[#4A2E1D] bg-white px-4 py-2 text-sm font-semibold text-[#4A2E1D] transition hover:bg-[#FEF3C7]">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Volver a Comandas por cobrar
             </a>
         </div>
 
+        <!-- CONTENIDO PRINCIPAL -->
         <div class="grid gap-6 lg:grid-cols-[1.4fr_0.9fr]">
+            
             <!-- Desglose de la Comanda -->
-            <section class="rounded-3xl border-4 border-taco-brown bg-taco-yellow-warm p-5 shadow-craft">
+            <section class="rounded-3xl border-4 border-[#4A2E1D] bg-[#FFFBEB] p-5 shadow-xl">
                 <div class="mb-5 flex items-center justify-between">
-                    <h2 class="font-brand text-2xl text-taco-brown">Desglose de la comanda</h2>
-                    <span class="rounded-full bg-taco-brown px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-white">
+                    <h2 class="text-2xl text-[#4A2E1D]" style="font-family: 'Lilita One', cursive;">Desglose de la comanda</h2>
+                    <span class="rounded-full bg-[#4A2E1D] px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-white">
                         Mesa <?php echo htmlspecialchars((string) $idMesa, ENT_QUOTES, 'UTF-8'); ?>
                     </span>
                 </div>
 
                 <?php if (!$hayOrdenActiva): ?>
-                    <div class="rounded-2xl border-2 border-dashed border-taco-brown/40 bg-white p-6 text-center">
-                        <p class="font-brand text-2xl text-taco-brown">No hay una orden activa</p>
-                        <p class="mt-2 text-sm text-taco-brown-light">Esta mesa no tiene una comanda pendiente de pago.</p>
+                    <div class="rounded-2xl border-2 border-dashed border-[#4A2E1D]/40 bg-white p-6 text-center">
+                        <p class="text-2xl text-[#4A2E1D]" style="font-family: 'Lilita One', cursive;">No hay una orden activa</p>
+                        <p class="mt-2 text-sm text-[#78350F]">Esta mesa no tiene una comanda pendiente de pago.</p>
                     </div>
                 <?php else: ?>
                     <div class="space-y-4">
                         <?php foreach ($detalle as $producto): ?>
-                            <div class="flex items-center justify-between rounded-2xl border border-taco-brown/20 bg-white p-3">
+                            <div class="flex items-center justify-between rounded-2xl border border-[#4A2E1D]/20 bg-white p-3">
                                 <div>
-                                    <p class="font-semibold text-taco-brown"><?php echo htmlspecialchars((string) ($producto['nombre_producto'] ?? 'Producto'), ENT_QUOTES, 'UTF-8'); ?></p>
-                                    <p class="text-sm text-taco-brown-light">
+                                    <p class="font-semibold text-[#4A2E1D]"><?php echo htmlspecialchars((string) ($producto['nombre_producto'] ?? 'Producto'), ENT_QUOTES, 'UTF-8'); ?></p>
+                                    <p class="text-sm text-[#78350F]">
                                         <?php echo (int) ($producto['cantidad'] ?? 0); ?> · $<?php echo number_format((float) ($producto['precio_unitario'] ?? 0.0), 2, '.', ','); ?>
                                     </p>
                                 </div>
-                                <p class="font-bold text-taco-brown">$<?php echo number_format((float) ($producto['subtotal'] ?? 0.0), 2, '.', ','); ?></p>
+                                <p class="font-bold text-[#4A2E1D]">$<?php echo number_format((float) ($producto['subtotal'] ?? 0.0), 2, '.', ','); ?></p>
                             </div>
                         <?php endforeach; ?>
                     </div>
 
-                    <div class="mt-6 space-y-3 border-t border-taco-brown/20 pt-5">
-                        <div class="flex items-center justify-between text-taco-brown-light">
+                    <div class="mt-6 space-y-3 border-t border-[#4A2E1D]/20 pt-5">
+                        <div class="flex items-center justify-between text-[#78350F]">
                             <span>Subtotal</span>
                             <span>$<?php echo number_format($subtotal, 2, '.', ','); ?></span>
                         </div>
-                        <div class="flex items-center justify-between border-t border-taco-brown/20 pt-3 text-lg font-bold text-taco-brown">
+                        <div class="flex items-center justify-between border-t border-[#4A2E1D]/20 pt-3 text-lg font-bold text-[#4A2E1D]">
                             <span>Total</span>
                             <span>$<?php echo number_format($total, 2, '.', ','); ?></span>
                         </div>
@@ -151,10 +122,10 @@ $hayOrdenActiva = $orden !== null && $idOrden > 0;
             </section>
 
             <!-- Panel de Pago -->
-            <aside class="rounded-3xl border-4 border-taco-brown bg-white p-5 shadow-craft">
+            <aside class="rounded-3xl border-4 border-[#4A2E1D] bg-white p-5 shadow-xl">
                 <div class="mb-5">
-                    <h2 class="font-brand text-2xl text-taco-brown">Pago</h2>
-                    <p class="text-sm text-taco-brown-light">Resumen del cobro y método de pago.</p>
+                    <h2 class="text-2xl text-[#4A2E1D]" style="font-family: 'Lilita One', cursive;">Pago</h2>
+                    <p class="text-sm text-[#78350F]">Resumen del cobro y método de pago.</p>
                 </div>
 
                 <?php if ($hayOrdenActiva): ?>
@@ -164,12 +135,12 @@ $hayOrdenActiva = $orden !== null && $idOrden > 0;
                         <input type="hidden" name="total" value="<?php echo number_format($total, 2, '.', ''); ?>">
 
                         <div>
-                            <label class="mb-2 block text-sm font-semibold text-taco-brown">Método de pago</label>
+                            <label class="mb-2 block text-sm font-semibold text-[#4A2E1D]">Método de pago</label>
                             <div class="space-y-3">
-                                <label class="flex cursor-pointer items-center justify-between rounded-2xl border border-taco-brown/20 bg-taco-yellow-warm p-3">
+                                <label class="flex cursor-pointer items-center justify-between rounded-2xl border border-[#4A2E1D]/20 bg-[#FFFBEB] p-3">
                                     <span class="flex items-center gap-3">
-                                        <input type="radio" name="metodo_pago" value="efectivo" class="h-4 w-4 text-taco-brown" checked>
-                                        <span class="font-medium text-taco-brown">Efectivo</span>
+                                        <input type="radio" name="metodo_pago" value="efectivo" class="h-4 w-4 text-[#4A2E1D]" checked>
+                                        <span class="font-medium text-[#4A2E1D]">Efectivo</span>
                                     </span>
                                     <i class="fa-solid fa-money-bill-wave text-green-600"></i>
                                 </label>
@@ -177,31 +148,33 @@ $hayOrdenActiva = $orden !== null && $idOrden > 0;
                         </div>
                         
                         <div>
-                            <label for="monto_recibido" class="mb-2 block text-sm font-semibold text-taco-brown">Monto recibido</label>
-                            <!-- ✅ Se agregó el max="1000" -->
-                            <input id="monto_recibido" name="monto_recibido" type="number" min="0" max="1000" step="0.01" value="<?php echo number_format($total, 2, '.', ''); ?>" class="w-full rounded-2xl border-2 border-taco-brown/20 bg-taco-yellow-light px-4 py-3 text-base text-taco-brown outline-none transition focus:border-taco-brown" placeholder="0.00">
+                            <label for="monto_recibido" class="mb-2 block text-sm font-semibold text-[#4A2E1D]">Monto recibido</label>
+                            <input id="monto_recibido" name="monto_recibido" type="number" min="0" max="1000" step="0.01" 
+                            value="<?php echo number_format($total, 2, '.', ''); ?>" 
+                            class="w-full rounded-2xl border-2 px-4 py-3 text-base text-[#4A2E1D] outline-none transition focus:border-[#4A2E1D]" 
+                            placeholder="0.00">
                             <p class="text-xs text-gray-500 mt-1">El monto máximo permitido es de $1,000.00</p>
                         </div>
 
-                        <div class="rounded-2xl border-2 border-taco-brown bg-taco-yellow-light p-4">
-                            <p class="text-sm uppercase tracking-[0.2em] text-taco-brown-light">Cambio</p>
-                            <p id="cambio-valor" class="mt-2 text-3xl font-brand text-taco-brown">$<?php echo number_format(0, 2, '.', ','); ?></p>
+                        <div class="rounded-2xl border-2 border-[#4A2E1D] bg-[#FEF3C7] p-4">
+                            <p class="text-sm uppercase tracking-[0.2em] text-[#78350F]">Cambio</p>
+                            <p id="cambio-valor" class="mt-2 text-3xl text-[#4A2E1D]" style="font-family: 'Lilita One', cursive;">$<?php echo number_format(0, 2, '.', ','); ?></p>
                         </div>
 
-                        <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border-2 border-taco-brown bg-taco-yellow px-4 py-3 text-base font-bold uppercase tracking-wide text-taco-brown transition hover:bg-taco-yellow-dark disabled:opacity-50 disabled:cursor-not-allowed">
-                            <i class="fa-solid fa-cash-register mr-2"></i>
-                            Procesar Pago
+                        <button type="submit" class="inline-flex w-full items-center justify-center rounded-xl border-2 border-[#4A2E1D] bg-[#FBBF24] px-4 py-3 text-base font-bold uppercase tracking-wide text-[#4A2E1D] transition hover:bg-[#F59E0B] disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-cash-register mr-2"></i> Procesar Pago
                         </button>
                     </form>
                 <?php else: ?>
-                    <div class="rounded-2xl border-2 border-dashed border-taco-brown/40 bg-taco-yellow-light p-6 text-center">
-                        <p class="font-semibold text-taco-brown">No se puede cobrar hasta que exista una orden activa.</p>
+                    <div class="rounded-2xl border-2 border-dashed border-[#4A2E1D]/40 bg-[#FEF3C7] p-6 text-center">
+                        <p class="font-semibold text-[#4A2E1D]">No se puede cobrar hasta que exista una orden activa.</p>
                     </div>
                 <?php endif; ?>
             </aside>
         </div>
     </div>
 
-    <script src="assets/js/caja.js" defer></script>
+    <!-- Enlazamos nuestro archivo JS externo -->
+    <script src="/proyectos/proyectoTaqueria/public/assets/js/caja.js" defer></script>
 </body>
 </html>
