@@ -6,7 +6,8 @@ $ordenes = $ordenes ?? [];
 $mesas = $mesas ?? [];
 $success = $success ?? '';
 $error = $error ?? '';
-$nombreCompleto = (string) ($_SESSION['nombre_completo'] ?? 'Encargado de Cocina');
+$nombreCompleto = (string) ($_SESSION['nombre_completo'] ?? 'Cocinero');
+$rol = (string) ($_SESSION['rol'] ?? 'Cocinero');
 
 function escaparCocina(string $valor): string
 {
@@ -24,7 +25,6 @@ function escaparCocina(string $valor): string
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lilita+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 
-    <!-- Enlazamos nuestro CSS separado -->
     <link rel="stylesheet" href="assets/css/cocina.css">
 </head>
 <body>
@@ -33,20 +33,21 @@ function escaparCocina(string $valor): string
         <i class="fa-solid fa-rotate mr-2 fa-spin"></i>Actualizando...
     </div>
 
-    <!-- HEADER unificado -->
-    <header class="header-panel">
+    <!-- HEADER -->
+    <header class="header-panel px-8 py-5">
         <div class="flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <img src="assets/images/logoTacosRoyH.png" alt="Logo" class="w-[70px]">
+            <div class="flex items-center gap-4">
+                <img src="assets/images/logoTacosRoyH.png" alt="Logo" class="w-[180px] h-auto">
                 <div>
-                    <span class="brand-chip">Taquería Tacos Roy</span>
-                    <h1 class="title-header text-[2rem] leading-tight mt-1 mb-0">Cocina</h1>
+                    <span class="brand-chip text-lg px-4 py-1.5">Taquería Tacos Roy</span>
+                    <h1 class="title-header text-[3rem] leading-tight mt-1 mb-0">Cocina</h1>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3 flex-wrap">
+            <div class="flex items-center gap-4 flex-wrap">
                 <span class="user-pill">
-                    <i class="fa-solid fa-user-chef"></i> <?php echo escaparCocina($nombreCompleto); ?>
+                    <i class="fa-solid fa-user-chef"></i> 
+                    <span class="fw-bold"><?php echo escaparCocina($rol); ?>:</span> <?php echo escaparCocina($nombreCompleto); ?>
                 </span>
                 <a href="index.php?action=cocina_listos" class="header-btn header-btn-warning">
                     <i class="fa-solid fa-bell-concierge"></i> Órdenes Listas
@@ -75,33 +76,49 @@ function escaparCocina(string $valor): string
         <!-- Sección: Estado del Salón -->
         <section class="cocina-section mb-6">
             <h2 class="section-title">
-                <i class="fa-solid fa-map-location-dot"></i> Estado del Salón
+                <i class="fa-solid fa-map-location-dot"></i> Mesas del Restaurante
             </h2>
-            <div class="cocina-mesas-grid">
-                <?php foreach ($mesas as $mesa): ?>
+                        
+            <div class="cocina-mesas-grid" id="mesas-container">
+                <?php foreach ($mesas as $index => $mesa): ?>
                     <?php
                     $disponibilidad = strtolower((string) ($mesa['disponibilidad'] ?? 'libre'));
                     $textos = ['libre' => 'Libre', 'ocupada' => 'Ocupada', 'reservada' => 'Por Cobrar'];
                     $iconos = ['libre' => 'fa-circle-check', 'ocupada' => 'fa-utensils', 'reservada' => 'fa-clock'];
                     $textoMesa = $textos[$disponibilidad] ?? 'Desconocida';
                     $iconoMesa = $iconos[$disponibilidad] ?? 'fa-circle-question';
+                    
+                    $claseOculto = $index >= 6 ? 'hidden-mesa' : '';
                     ?>
-                    <div class="cocina-mesa-card cocina-mesa-<?php echo escaparCocina($disponibilidad); ?>">
+                    <div class="cocina-mesa-card cocina-mesa-<?php echo escaparCocina($disponibilidad); ?> <?php echo $claseOculto; ?>">
+                        <div class="mesa-icon">
+                            <i class="fa-solid <?php echo $iconoMesa; ?>"></i>
+                        </div>
                         <div>
                             <div class="mesa-num"><?php echo escaparCocina((string) $mesa['numero_mesa']); ?></div>
-                            <div class="mesa-info"><?php echo $textoMesa; ?> · <?php echo (int) $mesa['capacidad']; ?> pax</div>
+                            <div class="mesa-info">
+                                <i class="fa-solid fa-users"></i>
+                                <?php echo $textoMesa; ?> · <?php echo (int) $mesa['capacidad']; ?> pax
+                            </div>
                         </div>
-                        <i class="fa-solid <?php echo $iconoMesa; ?>"></i>
                     </div>
                 <?php endforeach; ?>
             </div>
+            
+            <?php if (count($mesas) > 6): ?>
+                <div class="text-center">
+                    <button id="btn-ver-mas" class="btn-ver-mas" onclick="toggleMesas()">
+                        <i class="fa-solid fa-chevron-down"></i> Ver más mesas
+                    </button>
+                </div>
+            <?php endif; ?>
         </section>
 
         <!-- Sección: Comandas Activas -->
         <section class="cocina-orders-section">
             <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                 <h2 class="section-title mb-0">
-                    <i class="fa-solid fa-fire-burner"></i> Comandas Activas
+                    <i class="fa-solid fa-fire-burner"></i> Pedidos en Preparación
                 </h2>
                 <span class="orders-count-badge">
                     <i class="fa-solid fa-receipt"></i> <?php echo count($ordenes); ?> pendientes
@@ -110,9 +127,9 @@ function escaparCocina(string $valor): string
 
             <?php if ($ordenes === []): ?>
                 <div class="cocina-empty-state">
-                    <i class="fa-solid fa-mug-hot text-6xl text-[#9A3412] mb-3"></i>
-                    <h3 class="font-brand text-3xl text-[#4A2E1D]">¡Todo al día!</h3>
-                    <p class="text-[#78350F] font-bold mt-1">No hay comandas pendientes por preparar.</p>
+                    <i class="fa-solid fa-mug-hot text-6xl text-[#4A2E1D] mb-3"></i>
+                    <h3 class="font-brand text-3xl text-[#1f2937]">¡Todo al día!</h3>
+                    <p class="text-[#4A2E1D] font-bold mt-1">No hay comandas pendientes por preparar.</p>
                 </div>
             <?php else: ?>
                 <div class="cocina-orders-grid">
@@ -128,7 +145,6 @@ function escaparCocina(string $valor): string
 
                         <article class="ticket-card <?php echo !$tieneStock ? 'ticket-alerta' : ($preparando ? 'ticket-preparando' : 'ticket-pendiente'); ?>">
 
-                            <!-- Encabezado del Ticket -->
                             <div class="ticket-header">
                                 <div>
                                     <h3 class="ticket-mesa"><?php echo escaparCocina((string) $orden['numero_mesa']); ?></h3>
@@ -139,14 +155,12 @@ function escaparCocina(string $valor): string
                                 </div>
                             </div>
 
-                            <!-- Línea de Tiempo (Pendiente -> Preparando -> Listo) -->
                             <div class="ticket-timeline">
                                 <div class="step <?php echo !$preparando ? 'active' : 'inactive'; ?>">Pendiente</div>
                                 <div class="step <?php echo $preparando ? 'active' : ''; ?>">Preparando</div>
                                 <div class="step">Listo</div>
                             </div>
 
-                            <!-- Cuerpo del Ticket (Productos con Scroll si hay muchos) -->
                             <div class="ticket-body">
                                 <ul class="ticket-list">
                                     <?php foreach ($detalle as $item): ?>
@@ -157,7 +171,6 @@ function escaparCocina(string $valor): string
                                     <?php endforeach; ?>
                                 </ul>
 
-                                <!-- Alerta de Stock -->
                                 <?php if (!$tieneStock): ?>
                                     <div class="ticket-stock-alert">
                                         <i class="fa-solid fa-triangle-exclamation"></i>
@@ -167,7 +180,6 @@ function escaparCocina(string $valor): string
                                 <?php endif; ?>
                             </div>
 
-                            <!-- Footer del Ticket (Botón) -->
                             <div class="ticket-footer">
                                 <form method="POST" action="index.php?action=cocina_actualizar_estado">
                                     <input type="hidden" name="id_orden" value="<?php echo (int) $orden['id']; ?>">
@@ -185,6 +197,37 @@ function escaparCocina(string $valor): string
             <?php endif; ?>
         </section>
     </main>
+
+    <script>
+        let mesasExpandidas = false;
+
+        function toggleMesas() {
+            const mesasOcultas = document.querySelectorAll('.hidden-mesa');
+            const btn = document.getElementById('btn-ver-mas');
+            
+            mesasExpandidas = !mesasExpandidas;
+            
+            mesasOcultas.forEach(mesa => {
+                if (mesasExpandidas) {
+                    mesa.style.display = 'flex';
+                } else {
+                    mesa.style.display = 'none';
+                }
+            });
+
+            if (mesasExpandidas) {
+                btn.innerHTML = '<i class="fa-solid fa-chevron-up"></i> Ver menos mesas';
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-chevron-down"></i> Ver más mesas';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.hidden-mesa').forEach(mesa => {
+                mesa.style.display = 'none';
+            });
+        });
+    </script>
 
     <script src="assets/js/cocina.js" defer></script>
 </body>
