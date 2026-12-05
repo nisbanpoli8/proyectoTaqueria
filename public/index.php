@@ -175,6 +175,13 @@ if ($action === 'comanda_eliminar') {
     return;
 }
 
+if ($action === 'comanda_cancelar') {
+    $accessController->requireRole(['Mesero']);
+    require_once __DIR__ . '/../controllers/ComandaController.php';
+    (new ComandaController())->cancelar();
+    return;
+}
+
 if ($action === 'comanda_enviar') {
     $accessController->requireRole(['Mesero']);
     (new ComandaController())->enviarACocina();
