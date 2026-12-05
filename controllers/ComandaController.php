@@ -19,7 +19,7 @@ class ComandaController
         $productos = (new Producto())->listar();
         $pdo = getDatabaseConnection();
 
-        // ✅ Calcular stock disponible de cada producto
+        // Calcula stock disponible de cada producto
         foreach ($productos as &$prod) {
             $stmtStock = $pdo->prepare(
                 "SELECT MIN(i.stock_actual / NULLIF(rd.cantidad_requerida, 0)) AS stock_disponible
@@ -81,7 +81,7 @@ class ComandaController
             $this->redirigirComanda($idMesa);
         }
 
-        // ✅ VALIDACIÓN DE STOCK ANTES DE AGREGAR
+        //Valida stock disponible antes de agregar el producto
         $pdo = getDatabaseConnection();
         $stmtReceta = $pdo->prepare(
             "SELECT rd.id_insumo, rd.cantidad_requerida, i.nombre_insumo, i.stock_actual 
@@ -108,7 +108,7 @@ class ComandaController
             exit;
         }
 
-        // Buscar el producto para obtener su precio
+        // Busca el producto para obtener su precio
         $productos = (new Producto())->listar();
         $productoEncontrado = null;
         foreach ($productos as $item) {
@@ -174,17 +174,47 @@ class ComandaController
         $this->redirigirComanda($idMesa);
     }
 
+    public function cancelar(): void
+    {
+        $idMesa = (int)($_POST['id_mesa'] ?? $_GET['id'] ?? 0);
+
+        if ($idMesa > 0) {
+            // 1. Limpiar la sesión de la comanda
+            unset($_SESSION['comanda'][$idMesa]);
+
+            // 2. Actualizar el estado de la mesa a Libre en la BD (sin comensales)
+            $pdo = getDatabaseConnection();
+            $stmt = $pdo->prepare("UPDATE mesas SET disponibilidad = 'libre' WHERE id = :id");
+            $stmt->execute([':id' => $idMesa]);
+            
+            $_SESSION['flash_success'] = 'Pedido cancelado y mesa liberada.';
+        }
+
+        header('Location: index.php?action=mesas');
+        exit;
+    }
+
+
     public function enviarACocina(): void
     {
-        $idMesa = isset($_POST['id_mesa']) ? (int) $_POST['id_mesa'] : 0;
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?action=mesas');
+            exit;
+        }
+
+        $idMesa = (int)($_POST['id_mesa'] ?? 0);
+        $notas = trim($_POST['notas'] ?? '');
 
         if ($idMesa <= 0) {
             header('Location: index.php?action=mesas');
             exit;
         }
 
-        if (!isset($_SESSION['comanda'][$idMesa]['items']) || count($_SESSION['comanda'][$idMesa]['items']) === 0) {
-            $_SESSION['flash_error'] = 'La comanda está vacía.';
+        // VALIDACIÓN: Verificar si hay productos en la sesión de la comanda
+        $items = $_SESSION['comanda'][$idMesa] ?? [];
+        
+        if (empty($items)) {
+            $_SESSION['flash_error'] = 'No hay productos seleccionados en la comanda. Agrega al menos un producto antes de enviar.';
             header('Location: index.php?action=comanda&id=' . $idMesa);
             exit;
         }
