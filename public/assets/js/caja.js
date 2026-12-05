@@ -44,4 +44,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Calcular al cargar la página
     calcularCambio();
+
+    // Ocultar el mensaje de éxito después de 4 segundos (si existe)
+    const mensajeExito = document.getElementById('mensaje-exito');
+    if (mensajeExito) {
+        setTimeout(() => {
+            mensajeExito.style.transition = "opacity 0.5s ease";
+            mensajeExito.style.opacity = "0";
+            setTimeout(() => mensajeExito.remove(), 500);
+        }, 4000);
+    }
 });
