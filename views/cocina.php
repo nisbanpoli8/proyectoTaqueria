@@ -1,6 +1,5 @@
 <?php
 // views/cocina.php
-
 declare(strict_types=1);
 
 $ordenes = $ordenes ?? [];
@@ -20,160 +19,168 @@ function escaparCocina(string $valor): string
     <meta charset="UTF-8">
     <link rel="icon" type="image/png" href="assets/images/logoTacosRoyTab.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cocina - Comandas | Tacos Roy</title>
+    <title>Cocina | Tacos Roy</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Llamamos a nuestros estilos -->
-    <link rel="stylesheet" href="assets/css/styles.css?v=7">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lilita+One&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Enlazamos nuestro CSS separado -->
+    <link rel="stylesheet" href="assets/css/cocina.css">
 </head>
-<body class="cocina-body">
-    <div id="aviso-actualizacion" class="hidden fixed bottom-5 right-5 bg-[#4A2E1D] text-[#FBBF24] px-6 py-3 rounded-xl shadow-2xl z-50 border-2 border-[#FBBF24]">
-        Actualizando...
+<body>
+
+    <div id="aviso-actualizacion" class="hidden fixed bottom-5 right-5 bg-[#4A2E1D] text-[#FBBF24] px-6 py-3 rounded-xl shadow-2xl z-50 border-2 border-[#FBBF24] font-bold">
+        <i class="fa-solid fa-rotate mr-2 fa-spin"></i>Actualizando...
     </div>
-    <!-- Header -->
-    <header class="cocina-header">
-        <div class="cocina-header-content">
-            <div class="cocina-logo">
-                    <img src="assets/images/logoTacosRoyH.png" alt="Logo Tacos Roy" class="cocina-logo-img">
+
+    <!-- HEADER unificado -->
+    <header class="header-panel">
+        <div class="flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <img src="assets/images/logoTacosRoyH.png" alt="Logo" class="w-[70px]">
                 <div>
-                    <div class="cocina-logo-text">TACOS ROY</div>
-                    <div class="cocina-logo-sub">Cocina - Comandas Pendientes</div>
+                    <span class="brand-chip">Taquería Tacos Roy</span>
+                    <h1 class="title-header text-[2rem] leading-tight mt-1 mb-0">Cocina</h1>
                 </div>
             </div>
-             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <!-- 1. Contador de órdenes -->
-                <span class="rounded-full border-2 border-[#4A2E1D] bg-[#FFFBEB] px-4 py-2 text-sm">
-                    <i class="fa-solid fa-receipt mr-1" aria-hidden="true"></i>
-                    <span><?php echo count($ordenes); ?></span> órdenes
+
+            <div class="flex items-center gap-3 flex-wrap">
+                <span class="user-pill">
+                    <i class="fa-solid fa-user-chef"></i> <?php echo escaparCocina($nombreCompleto); ?>
                 </span>
-                
-                <!-- 2. Hora de actualización (El JS la llena) -->
-                <span class="hidden text-xs sm:inline" id="last-updated" aria-live="polite"></span>
-                
-                <!-- 3. Enlace a Órdenes Listas -->
-                <a href="index.php?action=cocina_listos" class="cocina-btn cocina-btn-dark">
-                    <i class="fa-solid fa-bell-concierge mr-1" aria-hidden="true"></i>Órdenes listas
+                <a href="index.php?action=cocina_listos" class="header-btn header-btn-warning">
+                    <i class="fa-solid fa-bell-concierge"></i> Órdenes Listas
                 </a>
-                
-                <!-- 5. Botón Cerrar Sesión -->
-                <a href="index.php?action=logout" class="cocina-btn" style="background-color: #B91C1C; color: white; border-color: #B91C1C;">
-                    <i class="fa-solid fa-right-from-bracket mr-1" aria-hidden="true"></i>Cerrar Sesión
+                <a href="index.php?action=logout" class="header-btn header-btn-danger">
+                    <i class="fa-solid fa-power-off"></i> Salir
                 </a>
             </div>
         </div>
     </header>
 
-    <main class="cocina-main">
+    <main class="cocina-container">
+
         <!-- Avisos -->
         <?php if ($success !== ''): ?>
-            <div class="p-4 mb-4 rounded-lg bg-green-100 text-green-900 border-2 border-green-700">
+            <div class="cocina-alert cocina-alert-success">
                 <i class="fa-solid fa-circle-check mr-2"></i><?php echo escaparCocina($success); ?>
             </div>
         <?php endif; ?>
         <?php if ($error !== ''): ?>
-            <div class="p-4 mb-4 rounded-lg bg-red-100 text-red-900 border-2 border-red-700">
+            <div class="cocina-alert cocina-alert-danger">
                 <i class="fa-solid fa-circle-exclamation mr-2"></i><?php echo escaparCocina($error); ?>
             </div>
         <?php endif; ?>
 
-        <!-- Sección: Mesas del Salón -->
-        <section class="cocina-section">
-            <h2 class="cocina-section-title">
-                <i class="fa-solid fa-map-location-dot text-[#9A3412]"></i> Estado del Salón
+        <!-- Sección: Estado del Salón -->
+        <section class="cocina-section mb-6">
+            <h2 class="section-title">
+                <i class="fa-solid fa-map-location-dot"></i> Estado del Salón
             </h2>
             <div class="cocina-mesas-grid">
                 <?php foreach ($mesas as $mesa): ?>
                     <?php
                     $disponibilidad = strtolower((string) ($mesa['disponibilidad'] ?? 'libre'));
-                    $textos = ['libre' => 'Libre', 'ocupada' => 'Ocupada', 'reservada' => 'Reservada'];
+                    $textos = ['libre' => 'Libre', 'ocupada' => 'Ocupada', 'reservada' => 'Por Cobrar'];
                     $iconos = ['libre' => 'fa-circle-check', 'ocupada' => 'fa-utensils', 'reservada' => 'fa-clock'];
                     $textoMesa = $textos[$disponibilidad] ?? 'Desconocida';
                     $iconoMesa = $iconos[$disponibilidad] ?? 'fa-circle-question';
                     ?>
-                    <div class="cocina-mesa-card cocina-mesa-<?php echo $disponibilidad; ?>">
+                    <div class="cocina-mesa-card cocina-mesa-<?php echo escaparCocina($disponibilidad); ?>">
                         <div>
-                            <div class="text-lg"><?php echo escaparCocina((string) $mesa['numero_mesa']); ?></div>
-                            <div class="text-xs"><?php echo $textoMesa; ?> · <?php echo (int) $mesa['capacidad']; ?> pax</div>
+                            <div class="mesa-num"><?php echo escaparCocina((string) $mesa['numero_mesa']); ?></div>
+                            <div class="mesa-info"><?php echo $textoMesa; ?> · <?php echo (int) $mesa['capacidad']; ?> pax</div>
                         </div>
-                        <i class="fa-solid <?php echo $iconoMesa; ?> text-lg"></i>
+                        <i class="fa-solid <?php echo $iconoMesa; ?>"></i>
                     </div>
                 <?php endforeach; ?>
             </div>
         </section>
 
         <!-- Sección: Comandas Activas -->
-        <section class="cocina-section">
-            <h2 class="cocina-section-title">
-                <i class="fa-solid fa-fire-burner text-[#9A3412]"></i> Comandas Activas
-                <span class="text-sm text-[#78350F] ml-auto">Mesero: <?php echo escaparCocina($nombreCompleto); ?></span>
-            </h2>
+        <section class="cocina-orders-section">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                <h2 class="section-title mb-0">
+                    <i class="fa-solid fa-fire-burner"></i> Comandas Activas
+                </h2>
+                <span class="orders-count-badge">
+                    <i class="fa-solid fa-receipt"></i> <?php echo count($ordenes); ?> pendientes
+                </span>
+            </div>
 
             <?php if ($ordenes === []): ?>
-                <div class="text-center p-10 bg-yellow-50 border-2 border-dashed border-yellow-400 rounded-lg">
-                    <i class="fa-solid fa-mug-hot text-5xl text-[#9A3412] mb-3"></i>
-                    <h3 class="font-brand text-2xl">¡Todo al día!</h3>
-                    <p class="text-sm text-gray-600">No hay comandas pendientes.</p>
+                <div class="cocina-empty-state">
+                    <i class="fa-solid fa-mug-hot text-6xl text-[#9A3412] mb-3"></i>
+                    <h3 class="font-brand text-3xl text-[#4A2E1D]">¡Todo al día!</h3>
+                    <p class="text-[#78350F] font-bold mt-1">No hay comandas pendientes por preparar.</p>
                 </div>
             <?php else: ?>
                 <div class="cocina-orders-grid">
-                        <?php foreach ($ordenes as $orden): ?>
-                            <?php
-                            $preparando = $orden['estado'] === 'en_preparacion';
-                            $cantidadProductos = array_sum(array_map(fn($p) => (int) $p['cantidad'], $orden['detalle']));
-                            $creadoEn = strtotime((string) $orden['creado_en']);
-                            $notasUnicas = []; 
-                            
-                            // ✅ NUEVO: Verificar si faltan insumos
-                            $insumosFaltantes = [];
-                            $pdo = getDatabaseConnection();
-                            foreach ($orden['detalle'] as $det) {
-                                $stmtReceta = $pdo->prepare(
-                                    "SELECT rd.cantidad_requerida, i.nombre_insumo, i.stock_actual
-                                    FROM receta_detalle rd
-                                    INNER JOIN insumos i ON i.id = rd.id_insumo
-                                    WHERE rd.id_producto = :id_producto"
-                                );
-                                $stmtReceta->execute([':id_producto' => $det['id_producto']]);
-                                foreach ($stmtReceta->fetchAll() as $ins) {
-                                    $necesario = (float)$ins['cantidad_requerida'] * (int)$det['cantidad'];
-                                    if ((float)$ins['stock_actual'] < $necesario) {
-                                        $insumosFaltantes[] = $ins['nombre_insumo'];
-                                    }
-                                }
-                            }
-                            $tieneStock = empty($insumosFaltantes);
-                            ?>
-                            <article class="cocina-order-card <?php echo !$orden['tiene_stock'] ? 'border-4 border-red-500' : ''; ?>">
-                                <div class="cocina-order-header flex justify-between items-start">
-                                    <div>
-                                        <h3 class="font-brand text-2xl"><?php echo escaparCocina((string) $orden['numero_mesa']); ?></h3>
-                                        <p class="text-sm"><i class="fa-solid fa-user mr-1"></i> <?php echo escaparCocina(trim($orden['mesero_nombre'] . ' ' . $orden['mesero_apellido'])); ?></p>
-                                    </div>
-                                    <span class="px-2 py-1 rounded text-xs<?php echo $preparando ? 'bg-yellow-200 text-yellow-900' : 'bg-red-200 text-red-900'; ?>">
-                                        <?php echo $preparando ? 'En preparación' : 'Pendiente'; ?>
-                                    </span>
-                                </div>
+                    <?php foreach ($ordenes as $orden): ?>
+                        <?php
+                        $preparando = ($orden['estado'] ?? '') === 'en_preparacion';
+                        $detalle = is_array($orden['detalle'] ?? null) ? $orden['detalle'] : [];
+                        $cantidadProductos = array_sum(array_map(fn($p) => (int) ($p['cantidad'] ?? 0), $detalle));
+                        $tieneStock = $orden['tiene_stock'] ?? true;
+                        $insumosFaltantes = is_array($orden['insumos_faltantes'] ?? null) ? $orden['insumos_faltantes'] : [];
+                        $meseroNombre = trim((string) (($orden['mesero_nombre'] ?? '') . ' ' . ($orden['mesero_apellido'] ?? '')));
+                        ?>
 
-                                <?php if (!$orden['tiene_stock']): ?>
-                                    <div class="bg-red-100 border border-red-400 text-red-800 p-2 m-3 rounded text-sm">
-                                        <i class="fa-solid fa-triangle-exclamation mr-1"></i>
-                                        <strong>Faltan insumos:</strong> <?php echo escaparCocina(implode(', ', array_unique($orden['insumos_faltantes']))); ?>
+                        <article class="ticket-card <?php echo !$tieneStock ? 'ticket-alerta' : ($preparando ? 'ticket-preparando' : 'ticket-pendiente'); ?>">
+
+                            <!-- Encabezado del Ticket -->
+                            <div class="ticket-header">
+                                <div>
+                                    <h3 class="ticket-mesa"><?php echo escaparCocina((string) $orden['numero_mesa']); ?></h3>
+                                    <p class="ticket-mesero"><i class="fa-solid fa-user"></i> <?php echo escaparCocina($meseroNombre !== '' ? $meseroNombre : 'Mesero'); ?></p>
+                                </div>
+                                <div class="ticket-badge">
+                                    <?php echo $preparando ? 'PREPARANDO' : 'PENDIENTE'; ?>
+                                </div>
+                            </div>
+
+                            <!-- Línea de Tiempo (Pendiente -> Preparando -> Listo) -->
+                            <div class="ticket-timeline">
+                                <div class="step <?php echo !$preparando ? 'active' : 'inactive'; ?>">Pendiente</div>
+                                <div class="step <?php echo $preparando ? 'active' : ''; ?>">Preparando</div>
+                                <div class="step">Listo</div>
+                            </div>
+
+                            <!-- Cuerpo del Ticket (Productos con Scroll si hay muchos) -->
+                            <div class="ticket-body">
+                                <ul class="ticket-list">
+                                    <?php foreach ($detalle as $item): ?>
+                                        <li class="ticket-item">
+                                            <span class="ticket-qty"><?php echo (int) ($item['cantidad'] ?? 0); ?>x</span>
+                                            <span class="ticket-name"><?php echo escaparCocina((string) ($item['nombre_producto'] ?? '')); ?></span>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+
+                                <!-- Alerta de Stock -->
+                                <?php if (!$tieneStock): ?>
+                                    <div class="ticket-stock-alert">
+                                        <i class="fa-solid fa-triangle-exclamation"></i>
+                                        <strong>¡Faltan insumos!</strong>
+                                        <?php echo escaparCocina(implode(', ', array_unique($insumosFaltantes))); ?>
                                     </div>
                                 <?php endif; ?>
+                            </div>
 
-                                <!-- ... (tu body actual) -->
-
-                                <form method="POST" action="index.php?action=cocina_actualizar_estado" class="p-3 pt-0">
+                            <!-- Footer del Ticket (Botón) -->
+                            <div class="ticket-footer">
+                                <form method="POST" action="index.php?action=cocina_actualizar_estado">
                                     <input type="hidden" name="id_orden" value="<?php echo (int) $orden['id']; ?>">
                                     <input type="hidden" name="estado" value="<?php echo $preparando ? 'listo' : 'en_preparacion'; ?>">
-                                    <button type="submit" 
-                                            class="cocina-btn w-full <?php echo $preparando ? 'cocina-btn-dark' : ''; ?>"
-                                            <?php echo !$orden['tiene_stock'] ? 'disabled style="opacity:0.5; cursor:not-allowed;"' : ''; ?>>
-                                        <i class="fa-solid <?php echo $preparando ? 'fa-check' : 'fa-fire'; ?> mr-2"></i>
-                                        <?php echo $preparando ? 'Marcar como listo' : 'Iniciar preparación'; ?>
+                                    <button type="submit" class="btn-ticket <?php echo $preparando ? 'btn-ticket-listo' : 'btn-ticket-iniciar'; ?>" <?php echo !$tieneStock ? 'disabled' : ''; ?>>
+                                        <i class="fa-solid <?php echo $preparando ? 'fa-check' : 'fa-fire'; ?>"></i>
+                                        <?php echo $preparando ? 'Marcar como Listo' : 'Iniciar Preparación'; ?>
                                     </button>
                                 </form>
-                            </article>
-                        <?php endforeach; ?>
+                            </div>
+
+                        </article>
+                    <?php endforeach; ?>
                 </div>
             <?php endif; ?>
         </section>
