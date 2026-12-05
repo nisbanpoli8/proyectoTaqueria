@@ -1,0 +1,321 @@
+/* public/assets/css/mesas.css */
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #ffffff;
+    background-image: radial-gradient(#78350F 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: #4A2E1D;
+}
+
+/* --- TIPOGRAFÍAS --- */
+.font-anton {
+    font-family: 'Anton', sans-serif;
+}
+
+.font-brand {
+    font-family: 'Lilita One', cursive;
+}
+
+.font-copper {
+    font-family: 'Copperplate', Fantasy;
+}
+
+/* --- HEADER (Estilo Madera/Marrón) --- */
+.header-panel {
+    background-color: #FFFBEB;
+    border: 4px solid #4A2E1D;
+    border-radius: 1.5rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.title-header {
+    font-family: 'Copperplate', Fantasy;
+    font-size: 2.5rem;
+    color: #4A2E1D;
+}
+
+.brand-chip {
+    display: inline-block;
+    background: #4A2E1D;
+    color: #ffcc01;
+    border-radius: 999px;
+    padding: 0.4rem 0.8rem;
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.user-pill {
+    background: rgba(67, 34, 17, 0.08);
+    border: 2px solid #4A2E1D;
+    color: #4A2E1D;
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+}
+
+/* --- FILTROS --- */
+.filter-btn {
+    border: 2px solid #4A2E1D;
+    background-color: #FFBD43;
+    color: #4A2E1D;
+    font-weight: 600;
+    border-radius: 2px;
+    padding: 0.7rem 1rem;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    filter: drop-shadow(2px 2px 1px #000a00);
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background-color: #4A2E1D;
+    color: #FFBD43;
+}
+
+/* --- TARJETAS DE MESAS --- */
+.mesa-card {
+    border: 2px solid #000000;
+    border-radius: 10px;
+    padding: 2rem;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mesa-card:hover {
+    transform: translateY(-5px);
+}
+
+/* Colores y sombras por estado */
+.mesa-card.status-libre {
+    background-color: #FFEBAB;
+    box-shadow: 3px 3px 0 #000000, 0 10px 22px rgba(0, 0, 0, 0.12);
+}
+
+.mesa-card.status-libre:hover {
+    border-color: #15803d;
+    box-shadow: 3px 3px 0 #15803d, 0 14px 28px rgba(0, 0, 0, 0.18);
+}
+
+.mesa-card.status-ocupada {
+    background-color: #FC9898;
+    box-shadow: 3px 3px 0 #000a00, 0 10px 22px rgba(0, 0, 0, 0.14);
+}
+
+.mesa-card.status-ocupada:hover {
+    border-color: #b91c1c;
+    box-shadow: 3px 3px 0 #b91c1c, 0 14px 28px rgba(0, 0, 0, 0.2);
+}
+
+.mesa-card.status-reservada {
+    background-color: #FFEBA2;
+    border-color: #b45309;
+    box-shadow: 3px 3px 0 #000a00, 0 10px 24px rgba(217, 119, 6, 0.22);
+    animation: borde-cobro 2.6s infinite ease-in-out;
+}
+
+.mesa-card.status-reservada:hover {
+    border-color: #92400e;
+    box-shadow: 3px 3px 0 #92400e, 0 14px 30px rgba(217, 119, 6, 0.34);
+}
+
+/* Texto del número de mesa */
+.mesa-numero {
+    font-family: 'Copperplate', Fantasy;
+    font-size: 1.5rem;
+    color: #4A2E1D;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+/* Indicador de estado (Puntito de color) */
+.status-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid #000;
+    margin-right: 5px;
+    will-change: transform, opacity;
+}
+
+.dot-libre {
+    background-color: #0dc952;
+    animation: pulso-suave 2.4s infinite ease-in-out;
+}
+
+.dot-ocupada {
+    background-color: #f87171;
+    animation: pulso-suave 1.5s infinite ease-in-out;
+}
+
+.dot-reservada {
+    background-color: #fbbf24;
+    animation: pulso-suave 1.8s infinite ease-in-out;
+}
+
+/* --- BOTONES --- */
+.btn-accion {
+    border: 2px solid #4A2E1D;
+    font-weight: 700;
+    border-radius: 8px;
+    transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-accion:hover {
+    transform: scale(1.02);
+}
+
+.btn-accion.btn-primary {
+    background-color: #ffffff !important;
+    border-color: #4A2E1D !important;
+    color: #000000 !important;
+}
+
+.btn-accion.btn-primary:hover,
+.btn-accion.btn-primary:focus {
+    background-color: #352013 !important;
+    border-color: #4A2E1D !important;
+    color: #ffcc01 !important;
+}
+
+/* --- ANIMACIONES --- */
+@keyframes pulso-suave {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.25);
+        opacity: 0.75;
+    }
+}
+
+@keyframes borde-cobro {
+
+    0%,
+    100% {
+        box-shadow: 3px 3px 0 #000a00, 0 10px 24px rgba(217, 119, 6, 0.2);
+    }
+
+    50% {
+        box-shadow: 3px 3px 0 #000a00, 0 12px 32px rgba(217, 119, 6, 0.38);
+    }
+}
+
+/* Reducción de movimiento */
+@media (prefers-reduced-motion: reduce) {
+
+    .dot-libre,
+    .dot-ocupada,
+    .dot-reservada,
+    .mesa-card.status-reservada,
+    .mesa-card,
+    .btn-accion,
+    .filter-btn {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* --- MODAL DE MESA --- */
+#mesaModal .modal-content {
+    background-color: #FFFBEB;
+    border: 4px solid #4A2E1D !important;
+    border-radius: 1.25rem !important;
+    box-shadow: 6px 6px 0 #4A2E1D, 0 18px 40px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    color: #4A2E1D;
+}
+
+#mesaModal .modal-header {
+    background-color: #FFBD43 !important;
+    border-bottom: 3px solid #4A2E1D !important;
+    padding: 1rem 1.5rem;
+}
+
+#mesaModal .modal-title {
+    color: #4A2E1D !important;
+    letter-spacing: 0.03em;
+}
+
+#mesaModal .modal-body {
+    padding: 1.5rem;
+    font-size: 1rem;
+}
+
+#mesaModal .form-label,
+#mesaModal label {
+    font-weight: 700;
+    color: #4A2E1D;
+    margin-bottom: 0.5rem;
+}
+
+#mesaModal .form-control,
+#mesaModal .form-select,
+#mesaModal input[type="number"] {
+    background-color: #ffffff;
+    border: 2px solid #4A2E1D;
+    border-radius: 8px;
+    color: #4A2E1D;
+    font-weight: 600;
+    padding: 0.65rem 0.9rem;
+    box-shadow: 2px 2px 0 rgba(74, 46, 29, 0.25);
+}
+
+#mesaModal .form-control:focus,
+#mesaModal .form-select:focus,
+#mesaModal input[type="number"]:focus {
+    background-color: #ffffff;
+    border-color: #4A2E1D;
+    color: #4A2E1D;
+    box-shadow: 0 0 0 0.2rem rgba(255, 189, 67, 0.55);
+}
+
+#mesaModal .modal-footer {
+    background-color: #FFFBEB;
+    border-top: 2px solid rgba(74, 46, 29, 0.18) !important;
+    padding: 1rem 1.5rem;
+    gap: 0.6rem;
+}
+
+/* Botones dentro del modal */
+#mesaModal .btn-cancelar-mesa {
+    background-color: #ffffff;
+    border: 2px solid #4A2E1D;
+    color: #4A2E1D;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 0.55rem 1.1rem;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+#mesaModal .btn-cancelar-mesa:hover {
+    background-color: #FDE68A;
+    color: #4A2E1D;
+    transform: translateY(-1px);
+}
+
+#mesaModal .btn-confirmar-mesa {
+    background-color: #4A2E1D;
+    border: 2px solid #4A2E1D;
+    color: #FFBD43;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 0.55rem 1.25rem;
+    box-shadow: 2px 2px 0 #000000;
+    transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+#mesaModal .btn-confirmar-mesa:hover {
+    background-color: #321d11;
+    color: #ffcc01;
+    transform: translateY(-1px);
+}
