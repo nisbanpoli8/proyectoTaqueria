@@ -107,7 +107,7 @@ function escaparCocina(string $valor): string
             
             <?php if (count($mesas) > 6): ?>
                 <div class="text-center">
-                    <button id="btn-ver-mas" class="btn-ver-mas" onclick="toggleMesas()">
+                    <button id="btn-ver-mas" class="btn-ver-mas">
                         <i class="fa-solid fa-chevron-down"></i> Ver más mesas
                     </button>
                 </div>
@@ -197,38 +197,6 @@ function escaparCocina(string $valor): string
             <?php endif; ?>
         </section>
     </main>
-
-    <script>
-        let mesasExpandidas = false;
-
-        function toggleMesas() {
-            const mesasOcultas = document.querySelectorAll('.hidden-mesa');
-            const btn = document.getElementById('btn-ver-mas');
-            
-            mesasExpandidas = !mesasExpandidas;
-            
-            mesasOcultas.forEach(mesa => {
-                if (mesasExpandidas) {
-                    mesa.style.display = 'flex';
-                } else {
-                    mesa.style.display = 'none';
-                }
-            });
-
-            if (mesasExpandidas) {
-                btn.innerHTML = '<i class="fa-solid fa-chevron-up"></i> Ver menos mesas';
-            } else {
-                btn.innerHTML = '<i class="fa-solid fa-chevron-down"></i> Ver más mesas';
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            document.querySelectorAll('.hidden-mesa').forEach(mesa => {
-                mesa.style.display = 'none';
-            });
-        });
-    </script>
-
     <script src="assets/js/cocina.js" defer></script>
 </body>
 </html>
