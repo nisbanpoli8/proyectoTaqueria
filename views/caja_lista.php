@@ -15,6 +15,8 @@ $mesasPendientes = $mesasPendientes ?? [];
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Configuración de Tailwind para esta vista -->
     <script>
         tailwind.config = {
             theme: {
@@ -28,18 +30,15 @@ $mesasPendientes = $mesasPendientes ?? [];
             }
         };
     </script>
-    <style>
-        body {
-            font-family: 'Poppins', sans-serif;
-            background-color: #3D2314;
-            background-image: radial-gradient(#78350F 1px, transparent 1px);
-            background-size: 24px 24px;
-        }
-    </style>
-    </head>
-    <body class="min-h-screen p-6">
-        <?php if (isset($_SESSION['flash_success'])): ?>
-            <div id="mensaje-exito" class="max-w-5xl mx-auto mb-6 bg-emerald-100 border-4 border-emerald-500 text-emerald-900 px-6 py-4 rounded-2xl shadow-lg font-bold text-center flex flex-col items-center gap-3">
+
+    <!-- Enlazamos el CSS externo -->
+    <link rel="stylesheet" href="/proyectos/proyectoTaqueria/public/assets/css/caja.css">
+</head>
+<body class="caja-lista-body p-6">
+    
+    <!-- Mensaje de éxito -->
+    <?php if (isset($_SESSION['flash_success'])): ?>
+        <div id="mensaje-exito" class="max-w-5xl mx-auto mb-6 bg-emerald-100 border-4 border-emerald-500 text-emerald-900 px-6 py-4 rounded-2xl shadow-lg font-bold text-center flex flex-col items-center gap-3">
             <div class="flex items-center gap-3">
                 <i class="fa-solid fa-circle-check text-2xl"></i>
                 <span><?php echo htmlspecialchars($_SESSION['flash_success']); ?></span>
@@ -53,9 +52,10 @@ $mesasPendientes = $mesasPendientes ?? [];
     <?php endif; ?>
 
     <div class="max-w-5xl mx-auto">
+        <!-- Header -->
         <header class="mb-8 flex justify-between items-center bg-taco-yellow-warm p-4 rounded-3xl border-4 border-taco-brown shadow-lg">
-                    <div class="flex items-center gap-4">
-                    <img src="assets/images/logoTacosRoyH.png" alt="Logo Tacos Roy" class="cocina-logo-img">
+            <div class="flex items-center gap-4">
+                <img src="assets/images/logoTacosRoyH.png" alt="Logo Tacos Roy" class="cocina-logo-img">
                 <div>
                     <h1 class="font-brand text-3xl text-taco-brown">Comandas por Cobrar</h1>
                     <p class="text-sm font-semibold text-taco-brown/80">Bienvenido, <?php echo htmlspecialchars($nombreCompleto); ?></p>
@@ -66,6 +66,7 @@ $mesasPendientes = $mesasPendientes ?? [];
             </a>
         </header>
 
+        <!-- Cuadrícula de Mesas -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <?php if (empty($mesasPendientes)): ?>
                 <div class="col-span-full text-center bg-white p-10 rounded-3xl border-4 border-taco-brown">
@@ -86,17 +87,8 @@ $mesasPendientes = $mesasPendientes ?? [];
             <?php endif; ?>
         </div>
     </div>
+
+    <!-- Script para ocultar el mensaje de éxito -->
+    <script src="/proyectos/proyectoTaqueria/public/assets/js/caja.js" defer></script>
 </body>
-    <script>
-        // Ocultar el mensaje de éxito después de 4 segundos
-        setTimeout(() => {
-            const msj = document.getElementById('mensaje-exito');
-            if (msj) {
-                msj.style.transition = "opacity 0.5s ease";
-                msj.style.opacity = "0";
-                setTimeout(() => msj.remove(), 500);
-            }
-        }, 4000);
-    </script>
-</body>
-</html> 
+</html>
