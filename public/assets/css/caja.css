@@ -1,0 +1,15 @@
+/* public/assets/css/caja.css */
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #3D2314;
+    background-image: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.12) 0%, rgba(61, 35, 20, 0.9) 100%), radial-gradient(#78350F 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px;
+    min-height: 100vh;
+}
+
+/* Estilo opcional para el logo si no usa clases de Tailwind */
+.cocina-logo-img {
+    width: 60px;
+    height: auto;
+}
