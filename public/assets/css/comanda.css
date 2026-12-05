@@ -1,0 +1,92 @@
+/* public/assets/css/comanda.css */
+body {
+    background-color: #fcf6ec;
+    /* Fondo cálido */
+    font-family: 'Poppins', sans-serif;
+    color: #4A2E1D;
+}
+
+.card-custom {
+    background-color: #ffffff;
+    border: 2px solid #4A2E1D;
+    border-radius: 1rem;
+    box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 0.1);
+}
+
+.header-custom {
+    background-color: #FFFBEB;
+    border: 2px solid #4A2E1D;
+    border-radius: 1rem;
+    box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 0.1);
+}
+
+.product-item {
+    border-bottom: 1px solid #e5e7eb;
+    transition: background 0.2s;
+}
+
+.product-item:hover {
+    background-color: #fef3c7;
+}
+
+.agotado {
+    opacity: 0.6;
+    pointer-events: none;
+    background-color: #f3f4f6;
+}
+
+.btn-taco {
+    background-color: #FBBF24;
+    color: #4A2E1D;
+    font-weight: bold;
+    border: 2px solid #4A2E1D;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btn-taco:hover {
+    background-color: #F59E0B;
+}
+
+.btn-taco-dark {
+    background-color: #4A2E1D;
+    color: #fff;
+    border: 2px solid #4A2E1D;
+}
+
+.btn-taco-dark:hover {
+    background-color: #3D2314;
+}
+
+/* Advertencia de poco stock */
+.product-item.poco-stock {
+    background-color: #fffbeb;
+    /* Fondo amarillo muy suave */
+    border-left: 4px solid #F59E0B;
+}
+
+.tooltip-stock {
+    position: absolute;
+    background: #ef4444;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    display: none;
+    /* Se muestra con JS */
+}
+
+.btn-cancelar {
+    background-color: #dc2626;
+    /* Rojo intenso */
+    color: white;
+    border: 2px solid #4A2E1D;
+}
+
+.btn-cancelar:hover {
+    background-color: #b91c1c;
+    color: white;
+}
