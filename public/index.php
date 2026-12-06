@@ -1,11 +1,16 @@
 <?php
-
 declare(strict_types=1);
 
 ini_set('display_errors', '1');
 error_reporting(E_ALL);
 
 session_start();
+
+// ✅ Definir BASE_URL (detecta automáticamente el host y la carpeta)
+$protocol = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$host = $_SERVER['HTTP_HOST'];
+$scriptDir = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
+define('BASE_URL', $protocol . '://' . $host . $scriptDir);
 
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/AccessController.php';
@@ -41,7 +46,7 @@ if (isset($_SESSION['usuario_id'])) {
         }
 
         session_destroy();
-        header('Location: index.php?action=login&expired=1');
+        header('Location: ' . BASE_URL . '/index.php?action=login&expired=1');
         exit;
     }
 
@@ -66,7 +71,7 @@ if ($action === 'login') {
 }
 
 if (!isset($_SESSION['usuario_id'])) {
-    header('Location: index.php?action=login');
+    header('Location: ' . BASE_URL . '/index.php?action=login');
     exit;
 }
 
@@ -132,7 +137,7 @@ if ($action === 'caja_panel') {
     $accessController->requireRole(['Cajero']);
     require_once __DIR__ . '/../controllers/CajaController.php';
     (new CajaController())->lista(); 
-     return;
+    return;
 }
 
 // --- Caja (Cobro Real) ---
@@ -154,6 +159,13 @@ if ($action === 'ticket') {
     $accessController->requireRole(['Cajero', 'Administrador']);
     require_once __DIR__ . '/../controllers/CajaController.php';
     (new CajaController())->ticket();
+    return;
+}
+
+if ($action === 'caja_historial') {
+    $accessController->requireRole(['Cajero', 'Administrador']);
+    require_once __DIR__ . '/../controllers/CajaController.php';
+    (new CajaController())->historial();
     return;
 }
 
@@ -226,16 +238,15 @@ if ($action === 'productos') {
     return;    
 }
 
-
 if ($action === 'productos_editar') {
-    $accessController->requireRole(['Administrador']); // <-- Agregamos seguridad
+    $accessController->requireRole(['Administrador']);
     require_once __DIR__ . '/../controllers/ProductoController.php';
     
     $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
     if ($id > 0) {
         (new ProductoController())->editar($id);
     } else {
-        header('Location: index.php?action=productos');
+        header('Location: ' . BASE_URL . '/index.php?action=productos');
     }
     return;
 }
@@ -247,7 +258,7 @@ if ($action === 'productos_eliminar') {
     if ($id > 0) {
         (new ProductoController())->eliminar($id);
     } else {
-        header('Location: index.php?action=productos');
+        header('Location: ' . BASE_URL . '/index.php?action=productos');
     }
     return;
 }
@@ -337,13 +348,6 @@ if ($action === 'reportes_pdf') {
     return;
 }
 
-if ($action === 'reportes_excel') {
-    $accessController->requireRole(['Administrador']);
-    require_once __DIR__ . '/../controllers/ReportesController.php';
-    (new ReportesController())->exportarExcel();
-    return;
-}
-
 if ($action === 'reportes_corte') {
     $accessController->requireRole(['Administrador']);
     require_once __DIR__ . '/../controllers/ReportesController.php';
@@ -352,7 +356,7 @@ if ($action === 'reportes_corte') {
 }
 
 if ($action === 'reportes_guardar_corte') {
-    $accessController->requireRole(['Administrador', 'Cajero']); // O solo Admin
+    $accessController->requireRole(['Administrador', 'Cajero']);
     require_once __DIR__ . '/../controllers/ReportesController.php';
     (new ReportesController())->guardarCorte();
     return;
@@ -364,6 +368,5 @@ if ($action === 'reportes_excel') {
     (new ReportesController())->exportarExcel();
     return;
 }
-
 
 $accessController->redirectByRole();
