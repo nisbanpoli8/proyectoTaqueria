@@ -158,4 +158,84 @@ class CajaController
             die("Error al procesar el pago: " . $e->getMessage());
         }
     }
+    public function ticket(): void
+    {
+        $pdo = getDatabaseConnection();
+        $idOrden = isset($_GET['id_orden']) ? (int) $_GET['id_orden'] : 0;
+
+        if ($idOrden > 0) {
+            // Buscar la orden específica
+            $stmt = $pdo->prepare(
+                "SELECT o.*, m.numero_mesa, p.metodo_pago, p.monto_recibido, p.cambio, p.pagado_en
+                 FROM ordenes o
+                 LEFT JOIN mesas m ON m.id = o.id_mesa
+                 LEFT JOIN pagos p ON p.id_orden = o.id
+                 WHERE o.id = :id_orden AND o.estado = 'pagado'
+                 LIMIT 1"
+            );
+            $stmt->execute([':id_orden' => $idOrden]);
+            $orden = $stmt->fetch(PDO::FETCH_ASSOC);
+        } else {
+            // Última orden pagada
+            $stmt = $pdo->query(
+                "SELECT o.*, m.numero_mesa, p.metodo_pago, p.monto_recibido, p.cambio, p.pagado_en
+                 FROM ordenes o
+                 LEFT JOIN mesas m ON m.id = o.id_mesa
+                 LEFT JOIN pagos p ON p.id_orden = o.id
+                 WHERE o.estado = 'pagado'
+                 ORDER BY o.creado_en DESC
+                 LIMIT 1"
+            );
+            $orden = $stmt->fetch(PDO::FETCH_ASSOC);
+        }
+
+        if (!$orden) {
+            echo "<h1>No hay tickets recientes.</h1>";
+            echo "<p><a href='index.php?action=caja_panel'>Volver a Caja</a></p>";
+            return;
+        }
+
+        // Obtener el detalle
+        $stmtDetalle = $pdo->prepare(
+            "SELECT d.cantidad, d.precio_unitario, d.subtotal, d.notas, p.nombre_producto
+             FROM detalle_ordenes d
+             INNER JOIN productos p ON p.id = d.id_producto
+             WHERE d.id_orden = :id_orden"
+        );
+        $stmtDetalle->execute([':id_orden' => $orden['id']]);
+        $detalle = $stmtDetalle->fetchAll(PDO::FETCH_ASSOC);
+
+        require __DIR__ . '/../views/ticket.php';
+    }
+        public function historial(): void
+    {
+        $pdo = getDatabaseConnection();
+        
+        // Obtener el rango de fechas (por defecto, hoy)
+        $desde = $_GET['desde'] ?? date('Y-m-d');
+        $hasta = $_GET['hasta'] ?? date('Y-m-d');
+
+        // Consultar las órdenes pagadas en el rango
+        $sql = "SELECT o.id, o.id_mesa, o.total, o.creado_en,
+                       m.numero_mesa,
+                       p.metodo_pago, p.monto_recibido, p.cambio, p.pagado_en
+                FROM ordenes o
+                LEFT JOIN mesas m ON m.id = o.id_mesa
+                LEFT JOIN pagos p ON p.id_orden = o.id
+                WHERE o.estado = 'pagado'
+                  AND DATE(o.creado_en) BETWEEN :desde AND :hasta
+                ORDER BY o.creado_en DESC";
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([':desde' => $desde, ':hasta' => $hasta]);
+        $ordenesPagadas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Calcular totales generales
+        $granTotal = 0;
+        foreach ($ordenesPagadas as $o) {
+            $granTotal += (float) $o['total'];
+        }
+
+        require __DIR__ . '/../views/caja_historial.php';
+    }
 }
