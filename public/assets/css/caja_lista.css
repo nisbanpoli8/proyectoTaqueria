@@ -290,3 +290,82 @@ body {
     transform: translateY(-1px);
     box-shadow: 3px 3px 0 var(--cafe-oscuro);
 }
+
+/* --- TABLA DE HISTORIAL --- */
+.caja-historial-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.caja-historial-table thead {
+    background: var(--naranja-suave);
+    border-bottom: 2px dashed var(--naranja);
+}
+
+.caja-historial-table th {
+    padding: 0.85rem;
+    text-align: left;
+    font-weight: 800;
+    color: var(--cafe-oscuro);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.caja-historial-table td {
+    padding: 0.85rem;
+    border-bottom: 1px solid rgba(74, 46, 29, 0.1);
+    color: var(--cafe-oscuro);
+}
+
+.caja-historial-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.caja-historial-table tbody tr:nth-child(even) {
+    background: var(--bg-cream);
+}
+
+.caja-historial-table tbody tr:hover {
+    background: var(--naranja-suave);
+}
+
+/* Badges de método de pago */
+.caja-badge {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.caja-badge-efectivo {
+    background: var(--verde-libre);
+    color: var(--verde-libre-texto);
+}
+
+/* Botón "Ver" */
+.btn-ver-ticket {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: var(--amarillo);
+    color: var(--cafe-oscuro);
+    border: 2px solid var(--cafe-oscuro);
+    border-radius: 0.5rem;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 2px 2px 0 var(--cafe-oscuro);
+    transition: all 0.15s ease;
+}
+
+.btn-ver-ticket:hover {
+    background: #F59E0B;
+    transform: translateY(-1px);
+    box-shadow: 3px 3px 0 var(--cafe-oscuro);
+}
